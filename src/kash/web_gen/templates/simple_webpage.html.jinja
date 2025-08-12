@@ -2,7 +2,6 @@
 
 {% block custom_styles %}
 {{ super() }}
-<style>
 /* Override Tailwind's bg-white in dark mode */
 [data-theme="dark"] .bg-white {
   background-color: var(--color-bg);
@@ -28,7 +27,6 @@
 
 {% include "components/toc_styles.css.jinja" %}
 {% include "components/tooltip_styles.css.jinja" %}
-</style>
 {% endblock custom_styles %}
 
 {% block main_content %}
@@ -43,6 +41,9 @@
     
     <div>
       {% block page_content %}
+      {% if combine_meta_json %}
+      <script id="combined-meta-json" type="application/json">{{ combine_meta_json | safe }}</script>
+      {% endif %}
       {% if thumbnail_url %}
       <img class="thumbnail" src="{{ thumbnail_url }}" alt="{{ title }}" />
       {% endif %}
@@ -70,6 +71,7 @@
       </ul>
     </div>
   </aside>
+
 </div>
 <!-- simple_webpage end main_content block -->
 {% endblock main_content %}

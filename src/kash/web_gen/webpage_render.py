@@ -89,13 +89,24 @@ def render_item_as_html(
 
     rewritten_item = rewrite_item_image_urls(input_item, old_prefix, new_prefix)
 
+    # Optional combine metadata for sidebar tabs
+    combine_meta_json = None
+    try:
+        if input_item.extra and input_item.extra.get("combine_by_headings"):
+            import json
+            combine_meta_json = json.dumps(input_item.extra["combine_by_headings"], ensure_ascii=False)
+    except Exception as e:
+        log.info("No combine_by_headings metadata or failed to serialize: %s", e)
+
     result_item.body = render_web_template(
         template_filename=template_filename,
         data={
             "title": input_item.pick_title(),
             "add_title_h1": add_title_h1,
+            # Render markdown in combined panels cleanly by stripping markdown for sidebar and leaving content as rendered HTML
             "content_html": rewritten_item.body_as_html(),
             "thumbnail_url": input_item.thumbnail_url,
+            "combine_meta_json": combine_meta_json,
             "enable_themes": True,
             "show_theme_toggle": True,
         },

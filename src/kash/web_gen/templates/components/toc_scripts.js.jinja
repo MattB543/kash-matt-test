@@ -5,6 +5,7 @@ function initTOC() {
   const tocToggle = document.getElementById('toc-toggle');
   const contentContainer = document.getElementById('content-container');
   const mainContent = document.getElementById('main-content');
+  const combinedMetaEl = document.getElementById('combined-meta-json');
   
   if (!tocContainer || !tocList || !mainContent) {
     console.debug("TOC not initialized: missing elements");
@@ -20,7 +21,7 @@ function initTOC() {
   // Find all headings in the main content
   const headings = mainContent.querySelectorAll('{{ toc_headings | default("h1, h2, h3") }}');
   // Only show TOC if we have toc_min_headings (default 10) or more headings
-  const tocThreshold = {{ toc_min_headings | default(10) }};
+  const tocThreshold = {{ toc_min_headings | default(5) }};
   
   if (headings.length < tocThreshold) {
     // TOC is disabled
@@ -45,7 +46,7 @@ function initTOC() {
     }
   }
   
-  // Generate TOC items
+  // Generate TOC items from content headings
   tocList.innerHTML = '';
   
   // If there is only one h1, skip it as it is the title of the page.
@@ -82,6 +83,145 @@ function initTOC() {
     li.appendChild(a);
     tocList.appendChild(li);
   });
+
+  // If structured combine metadata exists, create modal UI and button
+  if (combinedMetaEl && combinedMetaEl.textContent) {
+    try {
+      const meta = JSON.parse(combinedMetaEl.textContent);
+      const reports = meta.reports || [];
+      const clusters = meta.clusters || [];
+      const sources = (meta.sources && meta.sources.domains) || [];
+
+      // Add button in header next to theme toggle
+      const headerTarget = document.querySelector('.theme-toggle')?.parentElement || document.body;
+      const btn = document.createElement('button');
+      btn.className = 'button toc-analysis-button';
+      btn.textContent = 'Combined Analysis';
+      btn.style.marginLeft = '0.5rem';
+      headerTarget.appendChild(btn);
+
+        // Modal elements
+        const modalBackdrop = document.createElement('div');
+        modalBackdrop.className = 'modal-backdrop';
+        const modal = document.createElement('div');
+        modal.className = 'modal-panel';
+        const modalHeader = document.createElement('div');
+        modalHeader.className = 'modal-header';
+        const modalTitle = document.createElement('div');
+        modalTitle.className = 'modal-title';
+        modalTitle.textContent = 'Combined Analysis';
+        const modalClose = document.createElement('button');
+        modalClose.className = 'button modal-close';
+        modalClose.innerHTML = (typeof feather !== 'undefined' ? feather.icons.x.toSvg() : '×');
+        modalHeader.appendChild(modalTitle);
+        modalHeader.appendChild(modalClose);
+        const modalTabs = document.createElement('div');
+        modalTabs.className = 'toc-tabs';
+        const tabReports = document.createElement('button'); tabReports.className = 'toc-tab active'; tabReports.textContent = 'Reports';
+        const tabCombined = document.createElement('button'); tabCombined.className = 'toc-tab'; tabCombined.textContent = 'Combined';
+        const tabSources = document.createElement('button'); tabSources.className = 'toc-tab'; tabSources.textContent = 'Sources';
+        modalTabs.appendChild(tabReports); modalTabs.appendChild(tabCombined); modalTabs.appendChild(tabSources);
+        const panelReports = document.createElement('div'); panelReports.className = 'toc-panel';
+        const panelCombined = document.createElement('div'); panelCombined.className = 'toc-panel'; panelCombined.style.display = 'none';
+        const panelSources = document.createElement('div'); panelSources.className = 'toc-panel'; panelSources.style.display = 'none';
+
+        // Build per-report headings (same as previous card version)
+        reports.forEach((r) => {
+          const group = document.createElement('div'); group.className = 'toc-report-group';
+          const title = document.createElement('div'); title.className = 'toc-report-title'; title.textContent = r.title || `Report ${r.report_index + 1}`;
+          const list = document.createElement('ul'); list.className = 'toc-report-list';
+          (r.headings || []).forEach((h) => {
+            const li = document.createElement('li');
+            li.className = `toc-report-item h${h.level}`;
+            const clean = (h.heading || '')
+              .replace(/^\*\*(.*)\*\*$/, '$1')
+              .replace(/\\([\\()_*])/g, '$1');
+            li.textContent = clean;
+            list.appendChild(li);
+          });
+          group.appendChild(title);
+          group.appendChild(list);
+          panelReports.appendChild(group);
+        });
+
+        // Build combined list
+        const cList = document.createElement('ul'); cList.className = 'toc-combined-list';
+        clusters.forEach((c) => {
+          const li = document.createElement('li'); li.className = 'toc-combined-item';
+          const h = document.createElement('div'); h.className = 'toc-combined-heading';
+          const cleanCombined = (c.combined_heading || '')
+            .replace(/^\*\*(.*)\*\*$/, '$1')
+            .replace(/\\([\\()_*])/g, '$1');
+          h.textContent = cleanCombined;
+          const uniqueReports = Array.from(new Set((c.members || []).map(mm => (mm.report_index ?? 0))));
+          if ((c.members || []).length <= 1) {
+            // Single source — add report badges next to heading
+            const badgeWrap = document.createElement('span');
+            badgeWrap.style.marginLeft = '0.5rem';
+            uniqueReports.forEach(rid => {
+              const b = document.createElement('span'); b.className = 'badge badge-report'; b.textContent = `R${(rid + 1)}`; badgeWrap.appendChild(b);
+            });
+            h.appendChild(badgeWrap);
+            li.appendChild(h);
+            cList.appendChild(li);
+          } else {
+            // Multiple sources — list each member on its own line
+            const m = document.createElement('div'); m.className = 'toc-combined-members';
+            (c.members || []).forEach((mm) => {
+              const line = document.createElement('div');
+              const badge = document.createElement('span'); badge.className = 'badge badge-report'; badge.textContent = `R${(mm.report_index ?? 0) + 1}`;
+              const text = document.createElement('span'); text.style.marginLeft = '0.4rem';
+              text.textContent = String(mm.heading || '').replace(/^\*\*(.*)\*\*$/, '$1').replace(/\\([\\()_*])/g, '$1');
+              line.appendChild(badge); line.appendChild(text); m.appendChild(line);
+            });
+            li.appendChild(h); li.appendChild(m); cList.appendChild(li);
+          }
+        });
+        panelCombined.appendChild(cList);
+
+        // Build sources list (root domains + report badges)
+        const sList = document.createElement('ul'); sList.className = 'toc-combined-list';
+        sources.forEach((s) => {
+          const li = document.createElement('li'); li.className = 'toc-combined-item';
+          const row = document.createElement('div'); row.className = 'toc-combined-heading';
+          row.textContent = s.domain;
+          const badges = document.createElement('span'); badges.style.marginLeft = '0.5rem';
+          (s.reports || []).forEach((rid) => { const b = document.createElement('span'); b.className = 'badge badge-report'; b.textContent = `R${(rid + 1)}`; badges.appendChild(b); });
+          row.appendChild(badges);
+          li.appendChild(row);
+          sList.appendChild(li);
+        });
+        panelSources.appendChild(sList);
+
+        // Assemble modal
+        modal.appendChild(modalHeader);
+        modal.appendChild(modalTabs);
+        modal.appendChild(panelReports);
+        modal.appendChild(panelCombined);
+        modal.appendChild(panelSources);
+        document.body.appendChild(modalBackdrop);
+        document.body.appendChild(modal);
+
+        const openModal = () => { modalBackdrop.classList.add('visible'); modal.classList.add('visible'); };
+        const closeModal = () => { modalBackdrop.classList.remove('visible'); modal.classList.remove('visible'); };
+        btn.addEventListener('click', openModal);
+        modalBackdrop.addEventListener('click', closeModal);
+        modalClose.addEventListener('click', closeModal);
+
+        const activate = (name) => {
+          if (name === 'reports') { panelReports.style.display = ''; panelCombined.style.display = 'none'; panelSources.style.display = 'none'; tabReports.classList.add('active'); tabCombined.classList.remove('active'); tabSources.classList.remove('active'); }
+          else if (name === 'combined') { panelReports.style.display = 'none'; panelCombined.style.display = ''; panelSources.style.display = 'none'; tabReports.classList.remove('active'); tabCombined.classList.add('active'); tabSources.classList.remove('active'); }
+          else { panelReports.style.display = 'none'; panelCombined.style.display = 'none'; panelSources.style.display = ''; tabReports.classList.remove('active'); tabCombined.classList.remove('active'); tabSources.classList.add('active'); }
+        };
+        tabReports.addEventListener('click', () => activate('reports'));
+        tabCombined.addEventListener('click', () => activate('combined'));
+        tabSources.addEventListener('click', () => activate('sources'));
+
+        // Removed legacy sidebar wrapper to avoid duplicate UI and variable collisions
+    } catch (e) {
+      console.warn('Failed to parse combine metadata', e);
+    }
+  }
   
   // Mobile TOC toggle functionality
   if (tocToggle) {

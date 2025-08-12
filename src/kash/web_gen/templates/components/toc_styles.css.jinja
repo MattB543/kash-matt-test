@@ -19,7 +19,7 @@
     min-height: 100vh;
   }
   
-  .content-with-toc.has-toc {
+    .content-with-toc.has-toc {
     grid-template-columns: calc(var(--toc-width) + 4rem) 1fr;
   }
   
@@ -33,7 +33,7 @@
   }
   
   /* TOC goes in the first column (left side) */
-  .toc-container {
+    .toc-container {
     order: 1;
     grid-column: 1;
     align-self: start;
@@ -45,11 +45,11 @@
     padding: 0.5rem 0.7rem 1rem 1.2rem;
     margin: 0 0 0 2rem;
     border: 1px solid var(--color-border-hint);
-    opacity: 0;
-    transform: translateX(-100%);
+      opacity: 0;
+      transform: translateX(-100%);
   }
 
-  .content-with-toc.has-toc .toc-container {
+    .content-with-toc.has-toc .toc-container {
     transform: translateX(0);
     opacity: 1;
   }
@@ -79,6 +79,70 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-hint-gentle) transparent;
   }
+
+  /* Combined mapping card (also left column under TOC) */
+  .combined-container {
+    order: 1;
+    grid-column: 1;
+    align-self: start;
+    width: var(--toc-width);
+    position: sticky;
+    top: calc(2rem + 24rem); /* lower than TOC to avoid overlap; adjust as needed */
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding: 0.5rem 0.7rem 1rem 1.2rem;
+    margin: 1rem 0 0 2rem;
+    border: 1px solid var(--color-border-hint);
+  }
+}
+/* Modal styles for Combination Analysis */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+  z-index: 300;
+}
+.modal-backdrop.visible { opacity: 1; visibility: visible; }
+
+.modal-panel {
+  position: fixed;
+  top: 6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 980px);
+  max-height: 88vh;
+  overflow: auto;
+  background: #fafafa; /* slightly off-white */
+  color: var(--color-text);
+  border: 1px solid var(--color-border-hint);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  padding: 1rem 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+  z-index: 301;
+}
+.modal-panel.visible { opacity: 1; visibility: visible; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+.modal-title { font-weight: 650; font-size: 1.05rem; }
+.modal-close { border: 1px solid var(--color-border-hint); }
+
+/* Align analysis button on the TOC title row */
+.toc-analysis-button { margin-left: 0.5rem; border: 1px solid var(--color-border-hint); }
+
+/* Report badges */
+.badge.badge-report {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  margin-left: 0.25rem;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  background: var(--color-bg-selected);
+  border: 1px solid var(--color-border-hint);
 }
 
 /* TOC Styling */
@@ -138,6 +202,36 @@
   border-left: 2px solid var(--color-primary);
   background-color: var(--color-bg-selected);
 }
+
+/* Tabs for reports/combined mapping */
+.toc-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.toc-tab {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--color-border-hint);
+  background: var(--color-bg);
+  color: var(--color-hint-strong);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.toc-tab.active {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.toc-panel { margin-top: 0.5rem; }
+.toc-report-group { margin-bottom: 0.75rem; }
+.toc-report-title { font-weight: 600; margin-bottom: 0.25rem; }
+.toc-report-list { list-style: none; margin: 0; padding-left: 0.25rem; }
+.toc-report-item { font-size: 0.92rem; opacity: 0.9; }
+.toc-report-item.h2 { padding-left: 0.25rem; }
+.toc-report-item.h3 { padding-left: 0.75rem; font-size: 0.88rem; }
+.toc-combined-list { list-style: none; margin: 0; padding: 0; }
+.toc-combined-item { margin-bottom: 0.75rem; }
+.toc-combined-heading { font-weight: 600; margin-bottom: 0.15rem; }
+.toc-combined-members { font-size: 0.85rem; color: var(--color-hint-strong); }
 
 /* Hanging indent and styles for each TOC heading */
 .toc-h1 {

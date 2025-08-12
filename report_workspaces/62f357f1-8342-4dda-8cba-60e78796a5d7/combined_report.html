@@ -1,0 +1,4993 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark">
+  
+
+  <title>User Interaction, Trust, and Social Collaboration (merged)</title>
+
+  
+  
+  
+
+  
+  <script>
+    // Set theme before body renders to prevent flash of unstyled content
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem('theme', theme);
+    }
+
+    // If theme toggle is enabled, respect stored preference or system preference.
+    // Otherwise default to light mode.
+    
+    const storedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = storedTheme || (systemPrefersDark ? 'dark' : 'light');
+    
+    applyTheme(initialTheme);
+  </script>
+  
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+  
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+    href="https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-400-normal.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+    href="https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-700-normal.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+    href="https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-400-italic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+    href="https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-700-italic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+    href="https://cdn.jsdelivr.net/fontsource/fonts/source-sans-3:vf@latest/latin-wght-normal.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+    href="https://cdn.jsdelivr.net/fontsource/fonts/source-sans-3:vf@latest/latin-wght-italic.woff2" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js" defer></script>
+  
+
+  
+
+  <style>
+    body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      transition: background 0.4s ease-in-out, color 0.4s ease-in-out;
+    }
+
+    .button {
+      color: var(--color-hint-strong);
+      background: var(--color-bg);
+      border: none;
+      padding: 0;
+      border-radius: 0.3rem;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.2rem;
+      height: 2.2rem;
+      
+      /* Separate transitions for theme vs interaction */
+      transition: background-color 0.4s ease-in-out, 
+                  color 0.4s ease-in-out,
+                  transform 0.2s ease-in-out,
+                  box-shadow 0.2s ease-in-out;
+    }
+
+    .button:hover {
+      background: var(--color-hover-bg);
+      color: var(--color-primary);
+      transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out;
+    }
+
+    .button svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      transition: background-color 0.4s ease-in-out, color 0.4s ease-in-out;
+    }
+
+
+    /* Positioning class for fixed buttons */
+    .fixed-button {
+      position: fixed;
+      top: 1rem;
+    }
+
+    .floating-button {
+      border: 1px solid var(--color-hint-gentle);
+      background: var(--color-bg-alt);
+    }
+
+    /* Specific positioning and z-index for theme toggle */
+    .theme-toggle {
+      right: 1rem;
+      z-index: 100;
+    }
+
+    
+    /* https://fontsource.org/fonts/pt-serif/cdn */
+    /* pt-serif-latin-400-normal */
+    @font-face {
+      font-family: 'PT Serif';
+      font-style: normal;
+      font-display: block;
+      font-weight: 400;
+      src: url(https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-400-normal.woff2) format('woff2');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    /* pt-serif-latin-700-normal */
+    @font-face {
+      font-family: 'PT Serif';
+      font-style: normal;
+      font-display: block;
+      font-weight: 700;
+      src: url(https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-700-normal.woff2) format('woff2');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    /* pt-serif-latin-400-italic */
+    @font-face {
+      font-family: 'PT Serif';
+      font-style: italic;
+      font-display: block;
+      font-weight: 400;
+      src: url(https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-400-italic.woff2) format('woff2');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    /* pt-serif-latin-700-italic */
+    @font-face {
+      font-family: 'PT Serif';
+      font-style: italic;
+      font-display: block;
+      font-weight: 700;
+      src: url(https://cdn.jsdelivr.net/fontsource/fonts/pt-serif@latest/latin-700-italic.woff2) format('woff2');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    /* PT Serif has a known bug with quote alignment that can look quite ugly.
+     * https://nedbatchelder.com/blog/201809/fixing_pt_serif.html?utm_source=chatgpt.com
+     * So we use a workaround to use punctuation from a different local font.
+     * After trying a few, it seems Georgia is workable for quote marks an non-oriented ASCII quotes. */
+    @font-face {
+      font-family: 'LocalPunct';
+      src: local('Georgia');
+      unicode-range: 
+        U+0022, U+0027,                  /* " ' */
+        U+2018, U+2019, U+201C, U+201D;  /* ‘ ’ “ ” */
+    }
+    /* https://fontsource.org/fonts/source-sans-3/cdn */
+    /* source-sans-3-latin-wght-normal */
+    @font-face {
+      font-family: 'Source Sans 3 Variable';
+      font-style: normal;
+      font-display: block;
+      font-weight: 200 900;
+      src: url(https://cdn.jsdelivr.net/fontsource/fonts/source-sans-3:vf@latest/latin-wght-normal.woff2) format('woff2-variations');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    /* source-sans-3-latin-wght-normal */
+    @font-face {
+      font-family: 'Source Sans 3 Variable';
+      font-style: italic;
+      font-display: block;
+      font-weight: 200 900;
+      src: url(https://cdn.jsdelivr.net/fontsource/fonts/source-sans-3:vf@latest/latin-wght-italic.woff2) format('woff2-variations');
+      unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    }
+    
+    
+
+    
+    :root {
+  
+  font-size: 16px;
+  /* Adding Hack Nerd Font to all fonts for icon support, if it is installed. */
+  --font-sans: "Source Sans 3 Variable", sans-serif, "Hack Nerd Font";
+  --font-serif: "LocalPunct", "PT Serif", serif, "Hack Nerd Font";
+  /* Source Sans 3 Variable better at these weights. */
+  --font-weight-sans-medium: 550;
+  --font-weight-sans-bold: 650;
+  --font-mono: "Hack Nerd Font", "Menlo", "DejaVu Sans Mono", Consolas, "Lucida Console", monospace;
+
+  --font-features-sans: normal;
+  
+
+  --font-size-large: 1.2rem;
+  --font-size-normal: 1rem;
+  --font-size-small: 0.95rem;
+  --font-size-smaller: 0.9rem;
+  --font-size-tiny: 0.85rem;
+  --font-size-mono: 0.82rem;
+  --font-size-mono-small: 0.75rem;
+  --font-size-mono-tiny: 0.7rem;
+
+  --line-height-normal: 1.5;
+  --line-height-tight: 1.2;
+
+  /* Both Source Sans 3 and PT Serif have small caps, so we use this instead of text-transform. */
+  --caps-transform: none;
+  --caps-caps-variant: all-small-caps;
+  --caps-spacing: 0.021em;
+  /* Compensate for small caps (Source Sans small caps are quite small) */
+  --caps-heading-size-multiplier: 1.42;
+  --caps-heading-line-height: calc(1.2 / var(--caps-heading-size-multiplier));
+
+  
+
+  --console-char-width: 88;
+  --console-width: calc(var(--console-char-width) + 2rem);
+  
+}
+
+/* CSS color definitions. */
+:root {
+  --foreground: #fff;
+  --background: #000;
+  --border: #4d595b;
+  --cursor: #f269e7;
+  --input: #fee7fc;
+  --input-form: #a2d9e2;
+  --black-darkest: #121212;
+  --black-darker: #212121;
+  --black-dark: #4c4c4c;
+  --black-light: #bababa;
+  --black-lighter: #e5e5e5;
+  --red-darkest: #86372d;
+  --red-darker: #af5246;
+  --red-dark: #ec9083;
+  --red-light: #fabfb7;
+  --red-lighter: #fee5e1;
+  --green-darkest: #387547;
+  --green-darker: #4aa15e;
+  --green-dark: #6dc582;
+  --green-light: #96dfa7;
+  --green-lighter: #d4f7dc;
+  --yellow-darkest: #7f6a2e;
+  --yellow-darker: #a5893b;
+  --yellow-dark: #caa94e;
+  --yellow-light: #efd795;
+  --yellow-lighter: #faefd1;
+  --blue-darkest: #384875;
+  --blue-darker: #4c68bd;
+  --blue-dark: #96aced;
+  --blue-light: #c6d3fb;
+  --blue-lighter: #e2e9fd;
+  --magenta-darkest: #753870;
+  --magenta-darker: #b861b1;
+  --magenta-dark: #dd8dd6;
+  --magenta-light: #f3bfee;
+  --magenta-lighter: #fee6fc;
+  --cyan-darkest: #217683;
+  --cyan-darker: #2a97a7;
+  --cyan-dark: #52c0d1;
+  --cyan-light: #a2d9e2;
+  --cyan-lighter: #e0f2f5;
+  --white-darkest: #93939f;
+  --white-darker: #b3b3bc;
+  --white-dark: #dcdce0;
+  --white-light: #efeff1;
+  --white-lighter: #fafafa;
+  --color-primary: #488089;
+  --color-primary-light: #77bbc5;
+  --color-secondary: #3f4e50;
+  --color-tertiary: #9da8aa;
+  --color-bg: rgba(255, 255, 255, 0.75);
+  --color-bg-solid: #ffffff;
+  --color-bg-header: rgba(146, 202, 210, 0.2);
+  --color-bg-alt: rgba(235, 231, 223, 0.3);
+  --color-bg-alt-solid: #f9f8f6;
+  --color-bg-meta-solid: #f3f1ec;
+  --color-bg-strong-solid: #e8e6e3;
+  --color-bg-selected: rgba(236, 242, 242, 0.9);
+  --color-text: #112427;
+  --color-code: #514524;
+  --color-border: #75878a;
+  --color-border-hairline: #555858;
+  --color-border-hint: rgba(177, 187, 189, 0.3);
+  --color-border-accent: rgba(181, 149, 179, 0.85);
+  --color-hover: #d1dadb;
+  --color-hover-bg: #f6f8f9;
+  --color-hint: #9cadb0;
+  --color-hint-strong: #687f82;
+  --color-hint-gentle: rgba(155, 172, 175, 0.2);
+  --color-tooltip-bg: rgba(88, 98, 100, 0.7);
+  --color-popover-bg: rgba(88, 98, 100, 0.7);
+  --color-bright: #6dc582;
+  --color-success: #1ca03b;
+  --color-failure: #a02c1c;
+  --color-selection: hsla(225, 61%, 82%, 0.80);
+  --color-scrollbar: rgba(126, 149, 154, 0.9);
+  --color-scrollbar-hover: rgba(85, 104, 108, 0.9);
+  --color-concept-dark: #6dc582;
+  --color-concept-light: #96dfa7;
+  --color-concept-lighter: #d4f7dc;
+  --color-doc-dark: #96aced;
+  --color-doc-light: #c6d3fb;
+  --color-doc-lighter: #e2e9fd;
+  --color-resource-dark: #52c0d1;
+  --color-resource-light: #a2d9e2;
+  --color-resource-lighter: #e0f2f5;
+  --color-link-dark: #caa94e;
+  --color-link-light: #efd795;
+  --color-link-lighter: #faefd1;
+  --color-other: #dcdce0;
+  --color-other-light: #efeff1;
+  --color-other-lighter: #fafafa;
+}
+
+[data-theme="light"] {
+  --color-primary: #488089;
+  --color-primary-light: #77bbc5;
+  --color-secondary: #3f4e50;
+  --color-tertiary: #9da8aa;
+  --color-bg: rgba(255, 255, 255, 0.75);
+  --color-bg-solid: #ffffff;
+  --color-bg-header: rgba(146, 202, 210, 0.2);
+  --color-bg-alt: rgba(235, 231, 223, 0.3);
+  --color-bg-alt-solid: #f9f8f6;
+  --color-bg-meta-solid: #f3f1ec;
+  --color-bg-strong-solid: #e8e6e3;
+  --color-bg-selected: rgba(236, 242, 242, 0.9);
+  --color-text: #112427;
+  --color-code: #514524;
+  --color-border: #75878a;
+  --color-border-hairline: #555858;
+  --color-border-hint: rgba(177, 187, 189, 0.3);
+  --color-border-accent: rgba(181, 149, 179, 0.85);
+  --color-hover: #d1dadb;
+  --color-hover-bg: #f6f8f9;
+  --color-hint: #9cadb0;
+  --color-hint-strong: #687f82;
+  --color-hint-gentle: rgba(155, 172, 175, 0.2);
+  --color-tooltip-bg: rgba(88, 98, 100, 0.7);
+  --color-popover-bg: rgba(88, 98, 100, 0.7);
+  --color-bright: #6dc582;
+  --color-success: #1ca03b;
+  --color-failure: #a02c1c;
+  --color-selection: hsla(225, 61%, 82%, 0.80);
+  --color-scrollbar: rgba(126, 149, 154, 0.9);
+  --color-scrollbar-hover: rgba(85, 104, 108, 0.9);
+  --color-concept-dark: #6dc582;
+  --color-concept-light: #96dfa7;
+  --color-concept-lighter: #d4f7dc;
+  --color-doc-dark: #96aced;
+  --color-doc-light: #c6d3fb;
+  --color-doc-lighter: #e2e9fd;
+  --color-resource-dark: #52c0d1;
+  --color-resource-light: #a2d9e2;
+  --color-resource-lighter: #e0f2f5;
+  --color-link-dark: #caa94e;
+  --color-link-light: #efd795;
+  --color-link-lighter: #faefd1;
+  --color-other: #dcdce0;
+  --color-other-light: #efeff1;
+  --color-other-lighter: #fafafa;
+}
+
+[data-theme="dark"] {
+  --color-primary: #77bbc5;
+  --color-primary-light: #94d2db;
+  --color-secondary: #a9b9bc;
+  --color-tertiary: #6b797b;
+  --color-bg: rgba(15, 17, 20, 0.95);
+  --color-bg-solid: #0f1114;
+  --color-bg-header: rgba(29, 66, 72, 0.3);
+  --color-bg-alt: rgba(26, 29, 34, 0.5);
+  --color-bg-alt-solid: #23272f;
+  --color-bg-meta-solid: #373d49;
+  --color-bg-strong-solid: #4d5566;
+  --color-bg-selected: rgba(73, 92, 95, 0.95);
+  --color-text: #e3e7e8;
+  --color-code: #d3c49c;
+  --color-border: #3b4345;
+  --color-border-hairline: #cbcdcd;
+  --color-border-hint: rgba(82, 94, 96, 0.3);
+  --color-border-accent: rgba(174, 105, 168, 0.85);
+  --color-hover: #4f6164;
+  --color-hover-bg: rgba(89, 110, 114, 0.95);
+  --color-hint: #809699;
+  --color-hint-strong: #b0bdbf;
+  --color-hint-gentle: rgba(127, 149, 152, 0.2);
+  --color-tooltip-bg: rgba(47, 53, 54, 0.9);
+  --color-popover-bg: rgba(47, 53, 54, 0.9);
+  --color-bright: #77d48d;
+  --color-success: #89eca0;
+  --color-failure: #be5d50;
+  --color-selection: rgba(39, 70, 164, 0.4);
+  --color-scrollbar: rgba(78, 96, 99, 0.9);
+  --color-scrollbar-hover: rgba(112, 137, 142, 0.9);
+  --color-concept-dark: #6dc582;
+  --color-concept-light: #96dfa7;
+  --color-concept-lighter: #d4f7dc;
+  --color-doc-dark: #96aced;
+  --color-doc-light: #c6d3fb;
+  --color-doc-lighter: #e2e9fd;
+  --color-resource-dark: #52c0d1;
+  --color-resource-light: #a2d9e2;
+  --color-resource-lighter: #e0f2f5;
+  --color-link-dark: #caa94e;
+  --color-link-light: #efd795;
+  --color-link-lighter: #faefd1;
+  --color-other: #dcdce0;
+  --color-other-light: #efeff1;
+  --color-other-lighter: #fafafa;
+}
+
+@media print {
+  :root, [data-theme="dark"] {
+    --color-primary: #488089 !important;
+    --color-primary-light: #77bbc5 !important;
+    --color-secondary: #3f4e50 !important;
+    --color-tertiary: #9da8aa !important;
+    --color-bg: rgba(255, 255, 255, 0.75) !important;
+    --color-bg-solid: #ffffff !important;
+    --color-bg-header: rgba(146, 202, 210, 0.2) !important;
+    --color-bg-alt: rgba(235, 231, 223, 0.3) !important;
+    --color-bg-alt-solid: #f9f8f6 !important;
+    --color-bg-meta-solid: #f3f1ec !important;
+    --color-bg-strong-solid: #e8e6e3 !important;
+    --color-bg-selected: rgba(236, 242, 242, 0.9) !important;
+    --color-text: #112427 !important;
+    --color-code: #514524 !important;
+    --color-border: #75878a !important;
+    --color-border-hairline: #555858 !important;
+    --color-border-hint: rgba(177, 187, 189, 0.3) !important;
+    --color-border-accent: rgba(181, 149, 179, 0.85) !important;
+    --color-hover: #d1dadb !important;
+    --color-hover-bg: #f6f8f9 !important;
+    --color-hint: #9cadb0 !important;
+    --color-hint-strong: #687f82 !important;
+    --color-hint-gentle: rgba(155, 172, 175, 0.2) !important;
+    --color-tooltip-bg: rgba(88, 98, 100, 0.7) !important;
+    --color-popover-bg: rgba(88, 98, 100, 0.7) !important;
+    --color-bright: #6dc582 !important;
+    --color-success: #1ca03b !important;
+    --color-failure: #a02c1c !important;
+    --color-selection: hsla(225, 61%, 82%, 0.80) !important;
+    --color-scrollbar: rgba(126, 149, 154, 0.9) !important;
+    --color-scrollbar-hover: rgba(85, 104, 108, 0.9) !important;
+    --color-concept-dark: #6dc582 !important;
+    --color-concept-light: #96dfa7 !important;
+    --color-concept-lighter: #d4f7dc !important;
+    --color-doc-dark: #96aced !important;
+    --color-doc-light: #c6d3fb !important;
+    --color-doc-lighter: #e2e9fd !important;
+    --color-resource-dark: #52c0d1 !important;
+    --color-resource-light: #a2d9e2 !important;
+    --color-resource-lighter: #e0f2f5 !important;
+    --color-link-dark: #caa94e !important;
+    --color-link-light: #efd795 !important;
+    --color-link-lighter: #faefd1 !important;
+    --color-other: #dcdce0 !important;
+    --color-other-light: #efeff1 !important;
+    --color-other-lighter: #fafafa !important;
+  }
+}
+
+
+::selection {
+  background-color: var(--color-selection);
+  color: inherit;
+}
+
+
+
+
+
+
+/* Scrollbar coloring. */
+/* For Webkit browsers (Chrome, Safari) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 0; /* Hide horizontal scrollbars */
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar);
+  border-radius: 4px;
+  transition: color 0.2s ease-in-out;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scrollbar-hover);
+}
+* { /* For Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar) var(--color-bg);
+}
+
+
+
+/* Prevent horizontal overflow at the root level */
+html {
+  overflow-x: hidden;
+  width: 100%;
+}
+
+
+
+body {
+  font-family: var(--font-serif);
+  color: var(--color-text);
+  line-height: var(--line-height-normal);
+  padding: 0;  /* No padding so we can have full width elements. */
+  margin: auto;
+  background-color: var(--color-bg);
+  overflow-wrap: break-word;  /* Don't let long words/URLs break layout. */
+}
+
+
+
+p {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+pre {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+b, strong {
+  font-weight: var(--font-weight-sans-bold);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-primary-light);
+  text-decoration: underline;
+  transition: all 0.15s ease-in-out;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  line-height: var(--line-height-tight);
+}
+
+h1 {
+  font-size: 1.7rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: 1.32rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+h1 + h2 {
+  margin-top: 2rem;
+}
+
+h2 + h3 {
+  margin-top: 1.1rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+  margin-top: 1.4rem;
+  margin-bottom: 0.7rem;
+}
+
+h4 {
+  font-size: 1.12rem;
+  margin-top: 1rem;
+  margin-bottom: 0.7rem;
+}
+
+h5 {
+  font-size: 1rem;
+  margin-top: 0.7rem;
+  margin-bottom: 0.5rem;
+}
+
+h6 {
+  font-size: 1rem;
+  margin-top: 0.7rem;
+  margin-bottom: 0.5rem;
+}
+
+h4+p, h5+p, h6+p {
+  margin-top: 0;
+}
+
+ul {
+  list-style-type: none;
+  margin-left: 1.8rem;
+  margin-bottom: 0.7rem;
+  padding-left: 0;
+}
+
+li {
+  margin-top: 0.7rem;
+  margin-bottom: 0;
+  position: relative;
+}
+
+li > p {
+  /* No extra padding for paragraphs inside list items. */
+  margin-bottom: 0;
+}
+
+ul > li::before {
+  content: "▪︎";
+  position: absolute;
+  left: -.85rem;
+  top: .25rem;
+  font-size: 0.62rem;
+}
+
+ol {
+  list-style-type: decimal;
+  margin-left: 1.8rem;
+  margin-bottom: 0.7rem;
+}
+
+ol > li {
+  padding-left: 0.25rem;
+}
+
+blockquote {
+  
+  padding-left: 1rem;
+  margin: 1.5rem 4rem 1.5rem 1rem;
+}
+
+/* Inline code styling */
+code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  letter-spacing: -0.025em;
+  transition: color 0.4s ease-in-out;
+}
+/* For code inside pre we style the pre tag */
+code:not(pre code) {
+  background-color: var(--color-bg-alt);
+  border-radius: 3px;
+  border: 1px solid var(--color-hint-gentle);
+  padding: 0.25em 0.2em 0.1em 0.2em;
+}
+
+/* Code block wrapper for positioning copy button */
+.code-block-wrapper {
+  position: relative;
+}
+
+/* Code blocks (pre + code) */
+pre {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  letter-spacing: -0.025em;
+
+  background-color: var(--color-bg-alt);
+  border-radius: 3px;
+  border: 1px solid var(--color-hint-gentle);
+  padding: 0.25rem 0.2rem 0.1rem 0.2rem;
+  overflow-x: auto;  /* Enable horizontal scrolling */
+  margin: 0;
+  transition: background-color 0.4s ease-in-out, border-color 0.4s ease-in-out;
+}
+
+/* Reset code styling when inside pre blocks */
+pre > code {
+  display: block;  /* Make code block take full width */
+  line-height: 1.5;  /* Improve readability */
+}
+
+/* Copy button for code blocks */
+.code-copy-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 1px;
+  background: var(--color-bg-alt-solid);
+  color: var(--color-hint);
+  border: none;
+  border-radius: 0.25rem;
+  padding: 0;
+  cursor: pointer;
+  font-size: 0.75rem;
+  z-index: 10;
+  transition: all 0.2s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 0.9;
+}
+
+.code-copy-button:hover {
+  background: var(--color-hover-bg);
+  color: var(--color-primary);
+  opacity: 1;
+}
+
+.code-copy-button.copied {
+  color: var(--color-success);
+}
+
+.code-copy-button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+img {
+  margin: 1rem 0;
+}
+
+details {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-hint-gentle);
+  margin: 0.75rem 0;
+}
+
+details > :not(summary) {
+  padding: 0 0.75rem;
+}
+
+summary {
+  color: var(--color-secondary);
+  padding: .5rem 1rem;
+  cursor: pointer;
+  user-select: none;
+  background: var(--color-bg-alt);
+  transition: all 0.15s ease-in-out;
+}
+
+summary::marker {
+  font-size: 0.85rem;
+}
+
+summary:hover {
+  color: var(--color-primary-light);
+}
+
+/* keep the border on the summary when open so it blends */
+details[open] summary {
+  border-bottom: 1px solid var(--color-hint-gentle);
+}
+/* focus ring for a11y */
+summary:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Special formatting for document metadata details */
+details.metadata {
+  color: var(--color-tertiary);
+}
+
+details.metadata > :not(summary) {
+  color: var(--color-secondary);
+}
+
+details.metadata summary {
+  font-weight: 550;
+  font-size: calc(var(--font-size-small) * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+  color: var(--color-tertiary);
+}
+
+details.metadata summary:hover {
+  color: var(--color-primary-light);
+}
+
+details.metadata blockquote {
+  border-left: none;
+  margin: 0 0.75rem;
+  font-size: var(--font-size-small);
+  font-style: italic;
+}
+
+
+hr {
+  border: none;
+  height: 1.5rem;
+  position: relative;
+  text-align: center;
+  margin: 0.5rem auto;
+  overflow: visible;
+}
+
+hr:before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 50%;
+  width: 4rem;
+  left: calc(50% - 2rem);
+  border-top: 1px solid var(--black-light);
+}
+
+
+
+
+
+/* Long text stylings, for nicely formatting blog post length or longer texts. */
+
+.long-text {
+  box-shadow: none;
+}
+
+.long-text h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+.long-text h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.long-text h3 {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-weight: 550;
+  font-size: calc(1.15rem * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+}
+
+.long-text h4 {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-weight: 540;
+  font-style: italic;
+  letter-spacing: 0.015em;
+}
+
+.long-text h5 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+.long-text h6 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+}
+
+/* Adjustments to long text for pure sans-serif pages. */
+
+.long-text .sans-text {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+}
+
+.long-text .sans-text p {
+  margin-top: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+
+.long-text .sans-text h1 {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-size: 1.75rem;
+  font-weight: 380;
+  margin-top: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.long-text .sans-text h2 {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-size: 1.25rem;
+  font-weight: 440;
+  margin-top: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.long-text .sans-text h3 {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-weight: var(--font-weight-sans-bold);
+  font-size: calc(1.1rem * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+  margin-top: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+
+
+table, th, td, tbody tr {
+  transition: background-color 0.4s ease-in-out, border-color 0.4s ease-in-out;
+}
+
+table {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-size: var(--font-size-small);
+  width: auto;
+  margin-left: auto;
+  margin-right: auto;
+  border-collapse: collapse;
+  word-break: break-word; /* long words/URLs wrap instead of inflating the column    */
+  border: 1px solid var(--color-border-hint);
+  line-height: 1.3; /* Tables tigher but not as tight as headers */
+}
+
+th {
+  font-weight: var(--font-weight-sans-bold);
+  font-size: calc(var(--font-size-small) * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+  border-bottom: 1px solid var(--color-border-hint);
+  background-color: var(--color-bg-alt-solid);
+}
+
+th, td {
+  padding: 0.3rem 0.6rem;
+  max-width: 40rem;
+  min-width: 6rem;
+}
+
+tbody tr:nth-child(even) {
+  background-color: var(--color-bg-alt-solid); 
+}
+
+/* Container for wide tables to allow tables to break out of parent width. */
+.table-container {
+  position: relative;
+  box-sizing: border-box;
+  margin: 2rem 0;
+  background-color: var(--color-bg-solid);
+  /* Default: center tables within their container */
+  left: 50%;
+  transform: translateX(-50%);
+  /* Prevent container from expanding beyond its content area */
+  overflow-x: auto;
+  overflow-y: hidden; /* Whole height of table shown, no vertical scrolling. */
+}
+
+.table-container table {
+  /* Tricky: Need this to prevent bogus extra horizontal scroll while keeping normal sizing */
+  contain: content;
+}
+
+/* When TOC is present, simplify table container positioning */
+.content-with-toc.has-toc .table-container {
+  /* Within grid layout, position relative to the grid column */
+  left: 50%;
+  transform: translateX(-50%);
+  /* Let the table width be controlled by the responsive styles */
+}
+
+
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  /* Allow wrapping */
+  justify-content: center;
+  /* Center the content */
+  gap: 1rem;
+  /* Add some space between the buttons */
+}
+
+
+
+
+
+/* Footnotes. */
+sup {
+  font-size: 85%;
+}
+
+.footnote-ref a, .footnote {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  background-color: var(--color-bg-meta-solid);
+  color: var(--color-hint-strong);
+  text-decoration: none;
+  padding: 0 0.15rem;
+  margin-right: 0.15rem;
+  border-radius: 6px;
+  transition: all 0.15s ease-in-out;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.footnote-ref a:hover, .footnote:hover {
+  background-color: var(--color-hover-bg);
+  color: var(--color-primary-light);
+  text-decoration: none;
+}
+
+@media print {
+  sup {
+    /* Using small-caps so this is a bit larger */
+    font-size: 110% !important;
+  }
+
+  /* Don't use stylized footnotes in print. */
+  .footnote-ref a, .footnote {
+    font-family: var(--font-serif);
+    font-variant-caps: all-small-caps !important;
+    font-feature-settings: normal !important;
+    background-color: transparent !important;
+    color: var(--color-text) !important;
+    padding: 0 0.05rem !important;
+    font-weight: 400 !important;
+  }
+  
+  .footnote-ref a:hover, .footnote:hover {
+    background-color: transparent !important;
+    color: var(--color-text) !important;
+  }
+
+  /* Hide footnote return arrows/links in print */
+  .footnote-backref,
+  .footnote-return,
+  a[href^="#fnref"],
+  .reversefootnote {
+    display: none !important;
+  }
+
+  /* Also hide common up arrow characters */
+  .footnote::after[content*="↩"],
+  .footnote::after[content*="↑"] {
+    display: none !important;
+  }
+}
+
+
+
+
+/* Print media adjustments for better readability and layout */
+@media print {
+  @page {
+    /* Set page margins for physical page */
+    margin: 0.7in 0.95in 0.8in 0.95in;
+
+    @top-center {
+      content: "";
+    }
+    
+    @bottom-left {
+      content: "Formatted by Kash — github.com/jlevy/kash";
+      font-family: var(--font-sans) !important;
+      font-size: var(--font-size-small);
+      color: var(--color-tertiary) !important;
+      margin: 0 0 0.2in 0 !important;
+    }
+    
+    @bottom-right {
+      content: counter(page);
+      font-family: var(--font-serif) !important;
+      font-size: var(--font-size-small);
+      color: var(--color-text) !important;
+      margin: 0 0 0.2in 0 !important;
+    }
+  }
+
+  :root {
+    /* Slightly larger fonts for print readability */
+    --font-size-normal: 1.1rem;
+    --font-size-small: 1.0rem;
+    --font-size-smaller: 0.9rem;
+    --font-size-mono: 0.9rem;
+
+    /* Tighter line height for print readability */
+    --line-height-normal: 1.4;
+    --line-height-tight: 1.15;
+  }
+
+  body {
+    /* Remove body margin since @page handles it */
+    margin: 0;
+  }
+
+  /* Reduce spacing between block elements to match tighter line height */
+  p {
+    margin-top: 0.65rem;
+    margin-bottom: 0.65rem;
+  }
+
+  li {
+    margin-top: 0.6rem;
+  }
+
+  /* Enable hyphenation and justification for main text content only */
+  p, blockquote {
+    hyphens: auto;
+    text-align: justify;
+  }
+
+  .long-text {
+    /* Remove shadows and borders that don't work well in print */
+    box-shadow: none !important;
+    border: none !important;
+    /* Add print-specific margins */
+    padding: 0;
+  }
+
+  /* Slightly darker sans-serif headings look better in print. */
+  .long-text h3 {
+    font-weight: 580;
+  }
+
+  .long-text h4 {
+    font-weight: 580;
+  }
+
+  /* Ensure tables don't break layout in print */
+  .table-container {
+    position: static;
+    transform: none;
+    left: auto;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  table {
+    width: 100%;
+    max-width: 100%;
+    font-size: 0.9rem;
+  }
+
+  /* Adjust code blocks for print */
+  pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    background-color: transparent !important;
+    border: none !important;
+    font-weight: normal !important;
+  }
+
+  code {
+    background-color: transparent !important;
+    border: none !important;
+    font-weight: normal !important;
+  }
+
+  /* Hide interactive elements that don't work in print */
+  .code-copy-button {
+    display: none !important;
+  }
+
+  /* Page break controls */
+  h1, h2, h3, h4, h5, h6 {
+    break-after: avoid;
+    page-break-after: avoid; /* Fallback for older browsers */
+    break-inside: avoid;
+    page-break-inside: avoid; /* Fallback for older browsers */
+  }
+
+  /* Avoid breaking these elements */
+  blockquote, pre, .code-block-wrapper, figure, .table-container {
+    break-inside: avoid;
+    page-break-inside: avoid; /* Fallback for older browsers */
+  }
+
+  /* Control text flow */
+  p {
+    orphans: 3; /* Minimum lines at bottom of page */
+    widows: 3;  /* Minimum lines at top of page */
+  }
+
+  
+  /* Hide doc metadata details in print (for now) */
+  details.metadata {
+    display: none !important;
+  }
+
+  /* XXX: long endnote lists cut off the numbers. This is a workaround:
+   * Custom numbering system for ordered lists using Grid for alignment */
+  ol {
+    list-style: none;
+    counter-reset: list-counter;
+    padding-left: 0;
+    margin-left: 1rem;
+  }
+
+  ol > li {
+    display: grid;
+    /* col 1: fixed width for numbers up to 999. col 2: for the content */
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0 0.5rem; /* Space between number and content */
+    align-items: baseline; /* Aligns number with first line of text */
+    counter-increment: list-counter;
+    /* Override global li styles for grid layout */
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    position: static;
+  }
+
+  ol > li::before {
+    content: counter(list-counter) ".";
+    text-align: right;
+    font-family: var(--font-serif);
+  }
+
+  /* Place all direct children of li into the second grid column */
+  /* This makes p, ul, etc. stack vertically as intended */
+  ol > li > * {
+    grid-column: 2;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  /* Override justification for content within list items */
+  ol > li p,
+  ol > li blockquote {
+    text-align: left !important;
+    text-justify: none !important;
+    margin-top: 0; /* Tighter spacing inside list items */
+  }
+
+  /* --- Reset for Nested Lists --- */
+  /* This prevents nested lists from inheriting the grid layout */
+  ol ol {
+    margin-left: 1.5rem;
+    margin-top: 0.5rem;
+    list-style: decimal outside;
+    counter-reset: initial; /* Don't inherit parent counter */
+  }
+
+  ol ul {
+    margin-left: 1.5rem;
+    margin-top: 0.5rem;
+    list-style: none; /* We'll restore bullets with ::before */
+  }
+
+  ol ol > li {
+    display: list-item !important; /* Revert from grid to standard list item */
+    padding-left: 0.25rem;
+    margin-top: 0.4rem; /* Override global li margin for tighter spacing */
+    position: static; /* Override global li position */
+    /* Override justification from parent rules */
+    text-align: left !important;
+    text-justify: none !important;
+  }
+
+  ol ul > li {
+    display: list-item !important; /* Revert from grid to standard list item */
+    padding-left: 0.25rem;
+    margin-top: 0.4rem; /* Override global li margin for tighter spacing */
+    position: relative; /* Need relative positioning for bullet ::before */
+    /* Override justification from parent rules */
+    text-align: left !important;
+    text-justify: none !important;
+  }
+
+  /* Remove the custom counter from nested ol */
+  ol ol > li::before {
+    content: "" !important;
+  }
+
+  /* Restore bullets for nested ul within ol */
+  ol ul > li::before {
+    content: "▪︎";
+    position: absolute;
+    left: -.85rem;
+    top: .25rem;
+    font-size: 0.62rem;
+  }
+}
+
+
+
+/* Bleed wide on larger screens. */
+/* TODO: Don't make so wide if table itself isn't large? */
+@media (min-width: 768px) {
+  table {
+    width: calc(100vw - 6rem);
+  }
+  .table-container {
+    width: calc(100vw - 6rem);
+    /* Ensure container doesn't expand beyond its width */
+    max-width: calc(100vw - 6rem);
+  }
+  
+  /* Apply shadow to long-text containers on larger screens */
+  .long-text {
+    border: 1px solid var(--color-hint-gentle);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 -2px 6px -1px rgba(0, 0, 0, 0.07);
+  }
+  /* But remove shadow when wrapped in no-shadow class */
+  .no-shadow .long-text {
+    box-shadow: none;
+    border: none;
+  }
+}
+
+/* Handle TOC layouts specially - tables should bleed within their grid column */
+@media (min-width: 1200px) {
+  .content-with-toc.has-toc {
+    /* Define reusable values for clarity */
+    --content-width: 48rem;
+    --content-min-gap: 2rem;
+    --table-right-margin: 2rem;
+    --long-text-padding: 4rem; /* md:px-16 = 4rem */
+    
+    /* Where content would be if centered in viewport */
+    --content-centered-left: calc((100vw - var(--content-width)) / 2);
+    
+    /* Content's left margin within its grid column */
+    --content-margin-left: max(var(--content-min-gap), calc(var(--content-centered-left) - var(--toc-width)));
+    
+    /* Content text's actual position from viewport left edge (excluding padding) */
+    --content-text-viewport-left: calc(var(--toc-width) + var(--content-margin-left));
+  }
+
+  /* When TOC is present, tables should align with main content and bleed right */
+  .content-with-toc.has-toc .table-container {
+    /* Remove default positioning */
+    left: 0;
+    transform: none;
+    
+    /* Pull table left to align with content's text position */
+    /* Need to compensate for both content margin AND long-text padding */
+    margin-left: calc(-1 * (var(--content-margin-left) + var(--long-text-padding)));
+    
+    /* Table bleeds wide as can fit */
+    width: calc(100vw - var(--content-text-viewport-left) - var(--table-right-margin));
+    max-width: calc(100vw - var(--content-text-viewport-left) - var(--table-right-margin));
+    
+    /* Ensure horizontal scroll works properly without expanding container */
+    overflow-x: auto;
+  }
+  
+  .content-with-toc.has-toc table {
+    /* Let table fill its container */
+    width: 100%;
+    max-width: none;
+  }
+  
+  /* But ensure tables don't exceed their grid column space */
+  .content-with-toc.has-toc .long-text {
+    /* The content area needs to allow tables to bleed beyond the text width */
+    overflow: visible;
+  }
+}
+
+/* Medium screens (768px - TOC breakpoint) - no TOC, tables should bleed but not as wide */
+@media (min-width: 768px) and (max-width: 1199px) {
+  table {
+    width: calc(100vw - 6rem);
+    max-width: calc(100vw - 6rem);
+  }
+  .table-container {
+    width: calc(100vw - 6rem);
+    max-width: calc(100vw - 6rem);
+  }
+}
+
+/* Make narrower screens more usable for lists and tables. */
+@media (max-width: 767px) {
+  /* Prevent horizontal scrolling on the body */
+  body {
+    overflow-x: hidden;
+  }
+  
+  /* Constrain the long-text container */
+  .long-text {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  
+  /* Make table containers scrollable without affecting page layout */
+  .table-container {
+    overflow-x: auto;
+    transform: none;
+    left: 0;
+    position: relative;
+    margin-left: auto;
+    margin-right: 0; /* Extend to right edge */
+    /* Prevent container from expanding beyond its width */
+    box-sizing: border-box;
+    width: calc(100vw - 1.5rem); /* Full width minus left margin */
+  }
+
+  table {
+    font-size: var(--font-size-smaller);
+    /* Tables can be wider than container on mobile */
+    width: auto;
+    min-width: 100%;
+    max-width: none;
+  }
+  
+  /* Smaller table text on mobile. */
+  table code,
+  table pre {
+    font-size: var(--font-size-mono-small);
+  }
+  
+  ul, ol {
+    margin-left: 1rem;
+  }
+}
+
+    
+    
+    
+    /* Content styles */
+
+.highlight {
+  border-radius: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+.citation {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  color: var(--color-secondary);
+  display: inline-block;
+  height: 1.3rem;
+  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+  border-radius: 0.2rem;
+  padding: 0 0.4rem;
+}
+
+
+.citation::before {
+  content: "[";
+}
+
+.citation::after {
+  content: "]";
+}
+
+.citation:hover {
+  background-color: var(--color-hover-bg);
+  color: var(--color-primary);
+}
+
+
+
+
+.debug {
+  color: var(--color-hint) !important;
+  font-size: var(--font-size-tiny) !important;
+  font-family: var(--font-sans) !important;
+  font-feature-settings: var(--font-features-sans) !important;
+  font-weight: 400 !important;
+}
+
+.description {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-size: var(--font-size-small);
+  color: var(--color-secondary);
+  margin: 2rem 0;
+}
+
+.key-claims {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-size: var(--font-size-small);
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--color-hint-gentle);
+}
+
+.claim {
+  font-weight: 600;
+  position: relative;
+  margin-left: 1.8rem;
+  margin-top: 0.7rem;
+  margin-bottom: 0.7rem;
+  font-weight: var(--font-weight-sans-bold);
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+}
+
+.claim::before {
+  content: "▪︎";
+  position: absolute;
+  left: -.85rem;
+  top: .25rem;
+  font-size: 0.625rem;
+}
+
+.key-claims::before {
+  content: "Key Claims";
+  display: block;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-weight: 500;
+  font-size: calc(1.2rem * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+  margin-bottom: 0.5rem;
+}
+
+.summary {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-size: var(--font-size-small);
+  margin: 1rem 0;
+  padding: 1rem;
+}
+
+.summary::before {
+  content: "Summary";
+  display: block;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-weight: 500;
+  font-size: calc(1.2rem * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+  margin-bottom: 0.5rem;
+}
+
+.concepts {
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-size: var(--font-size-small);
+  font-weight: bold;
+  margin: 2rem 0;
+  padding: 1rem;
+  border: 1px solid var(--color-hint);
+  column-count: 3;
+  column-gap: 2rem;
+  padding-top: 3.5rem;
+  position: relative;
+}
+
+.concepts::before {
+  content: "Concepts";
+  display: block;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-weight: 500;
+  font-size: calc(1.2rem * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+  margin-bottom: 0.5rem;
+
+  /* Hack to center the header above the columns */
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+}
+
+.full-text {
+  margin: 1rem 0;
+}
+
+/* Tabbed webpage */
+
+.tab-button {
+  flex: 1 1 auto;
+  /* Allow the buttons to grow and shrink as needed */
+  min-width: 5rem;
+  max-width: 10rem;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-weight: 600;
+  font-size: calc(var(--font-size-small) * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+  line-height: 1.2;
+  padding: 0 0.5rem;
+  border-bottom-width: 2px;
+  outline: none;
+}
+
+.tab-button-active {
+  color: var(--color-primary);
+  border-color: var(--color-primary-light);
+}
+
+.tab-button-inactive {
+  color: var(--color-secondary);
+  border-color: transparent;
+}
+
+.tab-button-inactive:hover {
+  border-color: var(--color-hover);
+}
+
+.hidden {
+  display: none;
+}
+
+/* Video gallery */
+
+.video-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.video-item {
+  background-color: white;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.video-item iframe {
+  width: 100%;
+  height: 200px;
+  border: none;
+  border-radius: 0.5rem;
+}
+
+/* Paragraph annotations */
+
+.annotated-para {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.annotated-para .para-caption {
+  width: 20%;
+  font-size: var(--font-size-smaller);
+  order: 0;
+  margin: 0.5rem 1rem 0.5rem 0;
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  color: var(--color-secondary);
+  border-right: 2px solid var(--color-hint);
+  padding-right: 0.5rem;
+  align-self: center;
+  max-height: 15rem;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-hint-gentle) transparent;
+}
+
+.annotated-para .para {
+  width: 80%;
+  order: 1;
+}
+
+/* Image styles */
+
+.frame-capture {
+  max-width: 225px;
+  border: 1px solid var(--color-hint);
+  border-radius: 0.5rem;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+    
+    
+    
+
+
+/* Override Tailwind's bg-white in dark mode */
+[data-theme="dark"] .bg-white {
+  background-color: var(--color-bg);
+}
+
+/* Fallback responsive padding for compatibility */
+@media (min-width: 768px) {
+  .content-with-toc .long-text {
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+}
+.long-text {
+  transition: background 0.4s ease-in-out, color 0.4s ease-in-out;
+}
+
+/* Ensure long-text containers respect theme */
+[data-theme="dark"] .long-text {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 -2px 6px -1px rgba(0, 0, 0, 0.2);
+}
+
+/* Table of Contents Styles */
+:root {
+  --toc-width: max(21vw, 15rem);
+  --toc-breakpoint: 1200px;
+}
+
+@media (min-width: 1536px) {
+  :root {
+    --toc-width: min(21vw, 26rem);
+  }
+}
+
+/* Desktop: Always use grid layout, adjust TOC column width */
+@media (min-width: 1200px) {
+  .content-with-toc {
+    display: grid;
+    grid-template-columns: calc(var(--toc-width) + 4rem) 1fr;
+    max-width: none;
+    min-height: 100vh;
+  }
+  
+    .content-with-toc.has-toc {
+    grid-template-columns: calc(var(--toc-width) + 4rem) 1fr;
+  }
+  
+  /* Content goes in the second column (right side) */
+  .content-with-toc .long-text {
+    max-width: 48rem;
+    margin-left: max(1rem, calc((100vw - 48rem) / 2 - var(--toc-width)));
+    margin-right: auto;
+    order: 2;
+    grid-column: 2;
+  }
+  
+  /* TOC goes in the first column (left side) */
+    .toc-container {
+    order: 1;
+    grid-column: 1;
+    align-self: start;
+    width: var(--toc-width);
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    padding: 0.5rem 0.7rem 1rem 1.2rem;
+    margin: 0 0 0 2rem;
+    border: 1px solid var(--color-border-hint);
+      opacity: 0;
+      transform: translateX(-100%);
+  }
+
+    .content-with-toc.has-toc .toc-container {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  
+  /* Hide mobile toggle on desktop */
+  .toc-toggle {
+    display: none !important;
+  }
+  
+  /* More minimal TOC scrollbar */
+  .toc-container::-webkit-scrollbar {
+    width: 2px; 
+  }
+  .toc-container::-webkit-scrollbar-track {
+    background: transparent; /* Invisible track */
+  }
+  .toc-container::-webkit-scrollbar-thumb {
+    background: var(--color-hint-gentle);
+    border-radius: 2px;
+    opacity: 0.1;
+  }
+  .toc-container::-webkit-scrollbar-thumb:hover {
+    opacity: 0.2;
+  }
+  .toc-container {
+    /* For Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hint-gentle) transparent;
+  }
+
+  /* Combined mapping card (also left column under TOC) */
+  .combined-container {
+    order: 1;
+    grid-column: 1;
+    align-self: start;
+    width: var(--toc-width);
+    position: sticky;
+    top: calc(2rem + 24rem); /* lower than TOC to avoid overlap; adjust as needed */
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding: 0.5rem 0.7rem 1rem 1.2rem;
+    margin: 1rem 0 0 2rem;
+    border: 1px solid var(--color-border-hint);
+  }
+}
+/* Modal styles for Combination Analysis */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+  z-index: 300;
+}
+.modal-backdrop.visible { opacity: 1; visibility: visible; }
+
+.modal-panel {
+  position: fixed;
+  top: 6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 980px);
+  max-height: 88vh;
+  overflow: auto;
+  background: #fafafa; /* slightly off-white */
+  color: var(--color-text);
+  border: 1px solid var(--color-border-hint);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  padding: 1rem 1.25rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+  z-index: 301;
+}
+.modal-panel.visible { opacity: 1; visibility: visible; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+.modal-title { font-weight: 650; font-size: 1.05rem; }
+.modal-close { border: 1px solid var(--color-border-hint); }
+
+/* Align analysis button on the TOC title row */
+.toc-analysis-button { margin-left: 0.5rem; border: 1px solid var(--color-border-hint); }
+
+/* Report badges */
+.badge.badge-report {
+  display: inline-block;
+  padding: 0.05rem 0.35rem;
+  margin-left: 0.25rem;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  background: var(--color-bg-selected);
+  border: 1px solid var(--color-border-hint);
+}
+
+/* TOC Styling */
+.toc {  
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  color: var(--color-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-title {
+  font-weight: 550;
+  font-size: calc(var(--font-size-smaller) * var(--caps-heading-size-multiplier));
+  line-height: var(--caps-heading-line-height);
+  text-transform: var(--caps-transform);
+  font-variant-caps: var(--caps-caps-variant);
+  letter-spacing: var(--caps-spacing);
+  padding-left: 0.3rem;
+  border-bottom: 1px solid var(--color-border-hint);
+  border-left: none !important; /* Override toc-link border */
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0.5rem 0 0 0;
+  padding: 0;
+  font-size: var(--font-size-smaller);
+  line-height: 1.2;
+}
+
+.toc-list li {
+  margin: 0;
+}
+
+.toc-list li::before {
+  display: none; /* Remove custom bullet points */
+}
+
+.toc-link {
+  display: block;
+  color: var(--color-tertiary);
+  text-decoration: none;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+  transition: background 0.4s ease-in-out, all 0.15s ease-in-out;
+  border-left: 2px solid transparent;
+}
+
+.toc-link:hover {
+  color: var(--color-secondary);
+  background-color: var(--color-hover-bg);
+  text-decoration: none;
+}
+
+.toc-link.active {
+  color: var(--color-secondary);
+  border-left: 2px solid var(--color-primary);
+  background-color: var(--color-bg-selected);
+}
+
+/* Tabs for reports/combined mapping */
+.toc-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.toc-tab {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--color-border-hint);
+  background: var(--color-bg);
+  color: var(--color-hint-strong);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.toc-tab.active {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.toc-panel { margin-top: 0.5rem; }
+.toc-report-group { margin-bottom: 0.75rem; }
+.toc-report-title { font-weight: 600; margin-bottom: 0.25rem; }
+.toc-report-list { list-style: none; margin: 0; padding-left: 0.25rem; }
+.toc-report-item { font-size: 0.92rem; opacity: 0.9; }
+.toc-report-item.h2 { padding-left: 0.25rem; }
+.toc-report-item.h3 { padding-left: 0.75rem; font-size: 0.88rem; }
+.toc-combined-list { list-style: none; margin: 0; padding: 0; }
+.toc-combined-item { margin-bottom: 0.75rem; }
+.toc-combined-heading { font-weight: 600; margin-bottom: 0.15rem; }
+.toc-combined-members { font-size: 0.85rem; color: var(--color-hint-strong); }
+
+/* Hanging indent and styles for each TOC heading */
+.toc-h1 {
+  padding-left: 1.3rem;
+  text-indent: -1em;
+  font-weight: 550;
+  letter-spacing: 0.007em;
+}
+.toc-h2 {
+  padding-left: 2.0rem;
+  text-indent: -1em;
+  font-weight: 550;
+  letter-spacing: 0.007em;
+}
+.toc-h3 {
+  padding-left: 2.7rem;
+  text-indent: -1em;
+  font-weight: 370;
+}
+.toc-h4 {
+  padding-left: 3.4rem;
+  text-indent: -1em;
+  font-weight: 370;
+}
+
+/* Prevent body scroll when TOC is open */
+body.toc-open {
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+  /* Prevent iOS bounce scrolling on body */
+  touch-action: none;
+  -webkit-overflow-scrolling: auto;
+}
+
+/* Mobile TOC Layout */
+@media (max-width: 1199px) {
+  /* TOC backdrop - semi-transparent overlay */
+  .toc-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 199; /* Below TOC container (200) but above everything else */
+    
+    /* Hidden by default */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    
+    /* Smooth transition */
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+  }
+  
+  /* Specific positioning and z-index for TOC toggle */
+  .toc-toggle {
+    left: 1rem;
+    z-index: 101;
+    opacity: 0; /* Hidden by default */
+    visibility: hidden; /* Start hidden for FOUC prevention on mobile */
+    transition: opacity 0.3s ease-in-out, 
+                visibility 0.3s ease-in-out,
+                background-color 0.4s ease-in-out,
+                color 0.4s ease-in-out;
+  }
+  
+  /* Show TOC toggle when user has scrolled past top */
+  .toc-toggle.show-toggle {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  /* Show backdrop when visible */
+  .toc-backdrop.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    /* Prevent any scrolling or touch interaction on backdrop */
+    touch-action: none;
+    -webkit-overflow-scrolling: auto;
+    overflow: hidden;
+  }
+  
+  /* Mobile TOC state: always rendered but hidden by default */
+  .toc-container {
+    display: block !important; /* Override base rule and any JS inline styles */
+    position: fixed;
+    top: 4rem;
+    left: 1rem;
+    width: calc(100vw - 2rem);
+    max-height: calc(100vh - 5rem);
+    /* Keep background and darker text on mobile since it's primary UI */
+    color: var(--color-text);
+    background: var(--color-bg-alt-solid);
+    border: 1px solid var(--color-border-hint);
+    padding: 1rem 0.7rem;
+    z-index: 200;
+    
+    /* Ensure TOC itself is scrollable */
+    overflow-y: auto;
+    overflow-x: hidden; /* Prevent horizontal scroll */
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+    overscroll-behavior: contain; /* Prevent scroll chaining */
+    
+    /* Ensure touch scrolling works properly */
+    touch-action: pan-y;
+    
+    /* Initial hidden state for mobile FOUC and animation */
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    visibility: hidden;
+    pointer-events: none; /* Prevent interaction when hidden */
+    
+    transition: opacity 0.3s ease-in-out, 
+                transform 0.3s ease-in-out, 
+                visibility 0.3s ease-in-out,
+                pointer-events 0.3s ease-in-out,
+                background-color 0.4s ease-in-out, 
+                border-color 0.4s ease-in-out, 
+                box-shadow 0.4s ease-in-out;
+  }
+  
+  /* Darker text on mobile */
+  .toc {
+    color: var(--color-secondary);
+  }
+  .toc-link {
+    color: var(--color-secondary);
+  }
+  .toc-link:hover {
+    color: var(--color-text);
+  }
+
+  .toc-link.active {
+    color: var(--color-text);
+  }
+  
+  /* Slightly larger TOC font size on mobile */
+  .toc-title {
+    font-size: calc(var(--font-size-small) * var(--caps-heading-size-multiplier));
+  }
+  
+  .toc-list {
+    font-size: var(--font-size-small);
+  }
+    
+  .toc-container.mobile-visible {
+    /* Visible state */
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto; /* Re-enable interaction */
+  }
+} 
+
+@media print {
+  /* Hide TOC on print */
+  .toc-toggle,
+  .toc-backdrop,
+  .toc-container {
+    display: none !important;
+  }
+} 
+/* -----------------------------------------------------------------------------
+   Tooltip CSS Variables
+   ----------------------------------------------------------------------------- */
+
+:root {
+  /* Tooltip spacing */
+  --tooltip-viewport-margin: 10px;
+  --tooltip-gap: 10px;
+  --tooltip-mobile-top-margin: 20px;
+  --tooltip-arrow-size: 5px;
+  
+  /* Tooltip sizing */
+  --tooltip-max-width: 20rem;
+  --tooltip-min-width: 8rem;
+  --tooltip-padding: 0.5rem 0.75rem;
+  
+  /* Footnote tooltip sizing */
+  --footnote-tooltip-max-width: 25rem;
+  --footnote-tooltip-min-width: 12rem;
+  
+  /* Wide screen tooltip sizing */
+  --tooltip-wide-max-width: 22rem;
+  --tooltip-wide-min-width: 16rem;
+  --footnote-wide-max-width: 24rem;
+  --footnote-wide-min-width: 18rem;
+  
+  /* Extra wide screen sizing */
+  --tooltip-extra-wide-max-width: 28rem;
+  --tooltip-extra-wide-min-width: 20rem;
+  --footnote-extra-wide-max-width: 30rem;
+  --footnote-extra-wide-min-width: 22rem;
+  
+  /* Mobile specific */
+  --tooltip-mobile-padding: 0.75rem 1rem;
+  --tooltip-mobile-max-width: 48rem; /* Maximum width for mobile tooltips */
+  
+  /* Transitions */
+  --tooltip-transition-duration: 0.6s;
+  --tooltip-transition-timing: ease-in-out;
+}
+
+/* -----------------------------------------------------------------------------
+   Real DOM Element Tooltip Foundation
+   ----------------------------------------------------------------------------- */
+
+/* Tooltip container */
+[data-tooltip-trigger] {
+  position: relative;
+}
+
+/* Base tooltip element - ALL tooltips inherit these styles */
+.tooltip-element {
+  position: absolute;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  /* Only transition opacity and visibility, not transform to avoid movement */
+  transition: opacity var(--tooltip-transition-duration) var(--tooltip-transition-timing), 
+              visibility var(--tooltip-transition-duration) var(--tooltip-transition-timing);
+  /* Ensure no transition on positioning properties */
+  transition-property: opacity, visibility;
+  z-index: 1000;
+  
+  /* Tooltip styling - matching TOC active item */
+  background: var(--color-bg-meta-solid);
+  border: 1px solid var(--color-border-hint);
+  border-left: 2px solid var(--color-primary);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-feature-settings: var(--font-features-sans);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  line-height: 1.4;
+  padding: var(--tooltip-padding);
+  border-radius: 0; /* Square corners for all tooltips */
+  
+  /* Sizing and text handling */
+  width: max-content;
+  max-width: var(--tooltip-max-width);
+  min-width: var(--tooltip-min-width);
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* Tooltip arrow - base styles */
+.tooltip-element::after {
+  content: '';
+  position: absolute;
+  border: var(--tooltip-arrow-size) solid transparent;
+  z-index: 1001;
+}
+
+/* Show tooltip when visible */
+.tooltip-element.tooltip-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Ensure tooltip content is interactive when visible */
+.tooltip-element.tooltip-visible * {
+  pointer-events: auto;
+}
+
+/* -----------------------------------------------------------------------------
+   General Tooltip Positioning - Using margin variables
+   ----------------------------------------------------------------------------- */
+
+/* Default: Top positioning */
+.tooltip-element.tooltip-top {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(0.125rem);
+  margin-bottom: var(--tooltip-gap);
+}
+
+.tooltip-element.tooltip-top::after {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-top-color: var(--color-border-hint);
+  margin-top: calc(-1 * var(--tooltip-arrow-size));
+}
+
+/* Active state overrides for top positioning */
+.tooltip-element.tooltip-top.tooltip-visible {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Bottom positioning */
+.tooltip-element.tooltip-bottom {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-0.125rem);
+  margin-top: var(--tooltip-gap);
+}
+
+.tooltip-element.tooltip-bottom::after {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom-color: var(--color-border-hint);
+  margin-bottom: calc(-1 * var(--tooltip-arrow-size));
+}
+
+.tooltip-element.tooltip-bottom.tooltip-visible {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Left positioning */
+.tooltip-element.tooltip-left {
+  right: 100%;
+  top: 50%;
+  transform: translateX(0.125rem) translateY(-50%);
+  margin-right: var(--tooltip-gap);
+}
+
+.tooltip-element.tooltip-left::after {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left-color: var(--color-border-hint);
+  margin-left: calc(-1 * var(--tooltip-arrow-size));
+}
+
+.tooltip-element.tooltip-left.tooltip-visible {
+  transform: translateX(0) translateY(-50%);
+}
+
+/* Right positioning */
+.tooltip-element.tooltip-right {
+  left: 100%;
+  top: 50%;
+  transform: translateX(-0.125rem) translateY(-50%);
+  margin-left: var(--tooltip-gap);
+}
+
+.tooltip-element.tooltip-right::after {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-right-color: var(--color-border-hint);
+  margin-right: calc(-1 * var(--tooltip-arrow-size));
+}
+
+.tooltip-element.tooltip-right.tooltip-visible {
+  transform: translateX(0) translateY(-50%);
+}
+
+/* -----------------------------------------------------------------------------
+   Diagonal Tooltip Positioning
+   ----------------------------------------------------------------------------- */
+
+/* Bottom-right positioning (default preference) */
+.tooltip-element.tooltip-bottom-right {
+  top: 100%;
+  left: 0;
+  transform: translateY(-0.125rem);
+  margin-top: var(--tooltip-gap);
+}
+
+.tooltip-element.tooltip-bottom-right::after {
+  bottom: 100%;
+  left: 1rem;
+  transform: translateX(-50%);
+  border-bottom-color: var(--color-border-hint);
+  margin-bottom: calc(-1 * var(--tooltip-arrow-size));
+}
+
+.tooltip-element.tooltip-bottom-right.tooltip-visible {
+  transform: translateY(0);
+}
+
+/* Bottom-left positioning */
+.tooltip-element.tooltip-bottom-left {
+  top: 100%;
+  right: 0;
+  transform: translateY(-0.125rem);
+  margin-top: var(--tooltip-gap);
+}
+
+.tooltip-element.tooltip-bottom-left::after {
+  bottom: 100%;
+  right: 1rem;
+  transform: translateX(50%);
+  border-bottom-color: var(--color-border-hint);
+  margin-bottom: calc(-1 * var(--tooltip-arrow-size));
+}
+
+.tooltip-element.tooltip-bottom-left.tooltip-visible {
+  transform: translateY(0);
+}
+
+/* Top-right positioning */
+.tooltip-element.tooltip-top-right {
+  bottom: 100%;
+  left: 0;
+  transform: translateY(0.125rem);
+  margin-bottom: var(--tooltip-gap);
+}
+
+.tooltip-element.tooltip-top-right::after {
+  top: 100%;
+  left: 1rem;
+  transform: translateX(-50%);
+  border-top-color: var(--color-border-hint);
+  margin-top: calc(-1 * var(--tooltip-arrow-size));
+}
+
+.tooltip-element.tooltip-top-right.tooltip-visible {
+  transform: translateY(0);
+}
+
+/* Top-left positioning */
+.tooltip-element.tooltip-top-left {
+  bottom: 100%;
+  right: 0;
+  transform: translateY(0.125rem);
+  margin-bottom: var(--tooltip-gap);
+}
+
+.tooltip-element.tooltip-top-left::after {
+  top: 100%;
+  right: 1rem;
+  transform: translateX(50%);
+  border-top-color: var(--color-border-hint);
+  margin-top: calc(-1 * var(--tooltip-arrow-size));
+}
+
+.tooltip-element.tooltip-top-left.tooltip-visible {
+  transform: translateY(0);
+}
+
+/* -----------------------------------------------------------------------------
+   Mobile Bottom Positioning
+   ----------------------------------------------------------------------------- */
+
+/* Mobile-specific bottom positioning */
+.tooltip-element.tooltip-mobile-bottom {
+  /* Position handled by JS, but ensure fixed positioning */
+  position: fixed !important;
+  /* No transform needed */
+  transform: none !important;
+  margin: 0;
+  
+  /* Width handled by JS (calc(100vw - 2rem)) */
+  box-sizing: border-box;
+  width: calc(100vw - 2rem) !important;
+  
+  /* Content constraints */
+  max-width: none !important;
+  /* Dynamic padding: at least 1rem, but increases to center content within 40rem max */
+  padding-left: max(1rem, calc((100% - 40rem) / 2)) !important;
+  padding-right: max(1rem, calc((100% - 40rem) / 2)) !important;
+  
+  /* Left align text for readability */
+  text-align: left;
+  
+  /* Use same shadow as wide-right for consistency */
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Remove arrow for mobile bottom tooltips */
+.tooltip-element.tooltip-mobile-bottom::after {
+  display: none;
+}
+
+/* Ensure mobile tooltips are visible when active */
+.tooltip-element.tooltip-mobile-bottom.tooltip-visible {
+  transform: none !important;
+}
+
+/* -----------------------------------------------------------------------------
+   Footnote-Specific Tooltips (extends base tooltip styling)
+   ----------------------------------------------------------------------------- */
+
+/* Footnote reference styling */
+.footnote-ref a[data-tooltip-trigger] {
+  transition: color 0.2s ease-in-out;
+}
+
+.footnote-ref a[data-tooltip-trigger]:hover {
+  color: var(--color-primary-light);
+}
+
+/* Enhanced footnote tooltip styling - only overrides what's different */
+.footnote-element {
+  /* Larger max-width for footnote content */
+  max-width: var(--footnote-tooltip-max-width);
+  min-width: var(--footnote-tooltip-min-width);
+  /* Better typography for longer footnote text */
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* Footnote tooltip positioning adjustments */
+.footnote-element.tooltip-top {
+  /* Position slightly higher to avoid covering the link */
+  margin-bottom: calc(var(--tooltip-gap) + 5px);
+}
+
+/* Links within tooltips - applies to ALL tooltips */
+.tooltip-element a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  pointer-events: auto;
+  overflow-wrap: break-word;
+  word-break: normal;
+  transition: color 0.2s ease-in-out;
+}
+
+.tooltip-element a:hover {
+  color: var(--color-primary-light);
+  text-decoration: underline;
+}
+
+/* Hide the footnote back-link in tooltips */
+.footnote-element .footnote {
+  display: none;
+}
+
+/* But show our navigation footnote link */
+.footnote-element .footnote-nav-container .footnote {
+  display: inline;
+  text-decoration: none !important;
+}
+
+.footnote-element .footnote-nav-container .footnote:hover {
+  text-decoration: none !important;
+}
+
+/* Text breaking rules for all tooltips */
+.tooltip-element .force-break,
+.tooltip-element code,
+.tooltip-element pre {
+  word-break: break-all;
+  overflow-wrap: break-word;
+}
+
+.tooltip-element p,
+.tooltip-element span,
+.tooltip-element div {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* -----------------------------------------------------------------------------
+   Wide Screen Tooltip Positioning (Right of Main Content)
+   ----------------------------------------------------------------------------- */
+
+/* Position tooltips to the right of main content on wide screens */
+@media (min-width: 1200px) {
+  .tooltip-element.tooltip-wide-right {
+    /* Position absolutely to viewport for placement to right of main content */
+    position: fixed;
+    /* Positioning handled by JS */
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    transform: translateX(0.125rem) translateY(-50%);
+    margin: 0;
+    
+    /* Larger size for side placement */
+    max-width: var(--tooltip-wide-max-width);
+    min-width: var(--tooltip-wide-min-width);
+    /* Ensure text wraps properly when constrained */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    
+    /* Enhanced shadow for sidebar placement */
+    box-shadow: 0 8px 25px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+  
+  .tooltip-element.tooltip-wide-right::after {
+    /* Arrow pointing left towards the content */
+    right: 100%;
+    top: 50%;
+    left: auto;
+    bottom: auto;
+    transform: translateY(-50%);
+    border-right-color: var(--color-border-hint);
+    border-top-color: transparent;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+    margin: 0;
+    margin-right: calc(-1 * var(--tooltip-arrow-size));
+  }
+  
+  .tooltip-element.tooltip-wide-right.tooltip-visible {
+    transform: translateX(0) translateY(-50%);
+  }
+  
+  /* Ensure footnote tooltips use appropriate sizing on wide screens */
+  .footnote-element.tooltip-wide-right {
+    max-width: var(--footnote-wide-max-width);
+    min-width: var(--footnote-wide-min-width);
+  }
+}
+
+/* Extra wide screens - make tooltips even wider */
+@media (min-width: 1600px) {
+  .tooltip-element.tooltip-wide-right {
+    max-width: var(--tooltip-extra-wide-max-width);
+    min-width: var(--tooltip-extra-wide-min-width);
+  }
+  
+  .footnote-element.tooltip-wide-right {
+    max-width: var(--footnote-extra-wide-max-width);
+    min-width: var(--footnote-extra-wide-min-width);
+  }
+}
+
+/* Medium screens - use standard positioning with constrained width */
+@media (min-width: 641px) and (max-width: 1199px) {
+  .tooltip-element {
+    /* Constrain width to fit within content area */
+    max-width: min(var(--tooltip-max-width), calc(100vw - 4rem));
+    box-sizing: border-box;
+  }
+  
+  .footnote-element {
+    max-width: min(var(--footnote-tooltip-max-width), calc(100vw - 4rem));
+  }
+}
+
+/* Narrow screens - bottom-centered tooltips (640px and below) */
+@media (max-width: 640px) {
+  .tooltip-element {
+    /* Ensure readable font size on mobile */
+    font-size: var(--font-size-small);
+    
+    /* Better touch-friendly padding */
+    padding: var(--tooltip-mobile-padding);
+    
+    /* Let JS handle all positioning */
+    box-sizing: border-box;
+  }
+  
+  /* Non-mobile-bottom tooltips should still be constrained on narrow screens */
+  .tooltip-element:not(.tooltip-mobile-bottom) {
+    max-width: min(var(--tooltip-max-width), calc(100vw - 2rem)) !important;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   Footnote Navigation Button Styles
+   ----------------------------------------------------------------------------- */
+
+/* Container for footnote navigation link */
+.footnote-nav-container {
+  float: right;
+  margin-left: 0.5rem;
+} 
+
+/* YouTube popover styles aligned to the TOC layout */
+.yt-popover {
+  position: fixed;
+  display: none;          /* hidden by default; toggled via .open */
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-hint); /* match TOC border */
+  border-radius: 0; /* match TOC radius */
+  box-shadow: none; /* match TOC (no shadow) */
+  z-index: 200;
+  overflow: hidden;
+}
+
+.yt-popover.open { display: flex; flex-direction: column; }
+
+.yt-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  background: var(--color-bg-alt);
+  border-bottom: 1px solid var(--color-hint-gentle);
+}
+
+.yt-title {
+  font-family: 'Source Sans 3 Variable', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--color-hint-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yt-controls { display: flex; gap: 0.35rem; }
+
+.yt-player-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  background: #000;
+  min-height: 200px; /* ensure visible player area on small screens */
+}
+
+.yt-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Maximize fills available viewport width while keeping margins */
+.yt-popover.maximized {
+  left: 1rem !important;
+  right: 1rem !important;
+  top: 1rem !important;
+  bottom: 1rem !important;
+  width: auto !important;
+  border-radius: 0.5rem; /* maximize uses a gentle radius to indicate modal-like state */
+}
+
+/* Use default .button hover and pointer behavior from base styles */
+
+/* Desktop layout: overlay on the left, same width as TOC */
+@media (min-width: 1200px) {
+  .yt-popover {
+    top: 2rem;                 /* align with TOC sticky top */
+    left: 2rem;                /* align with TOC left margin */
+    width: calc(var(--toc-width) * 1.4);
+    min-height: var(--toc-width);
+    overflow: hidden; /* avoid internal scrollbars; player fills */
+  }
+
+  /* When YouTube popover is open, hide the TOC on desktop */
+  body.yt-open .toc-container {
+    display: none !important;
+  }
+}
+
+/* Mobile layout: behave like TOC popover with dimmed backdrop */
+@media (max-width: 1199px) {
+  .yt-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 199;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+  }
+
+  .yt-backdrop.visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-overflow-scrolling: auto;
+    overflow: hidden;
+  }
+
+  .yt-popover {
+    top: 4rem;
+    left: 1rem;
+    width: calc(100vw - 2rem);
+    height: calc(100vh - 5rem); /* definite height so player can flex-fill */
+    color: var(--color-text);
+    background: var(--color-bg-alt-solid); /* match TOC mobile background */
+    border: 1px solid var(--color-border-hint);
+    z-index: 200;
+    overflow: hidden; /* avoid scroll; header+player fit */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out,
+                transform 0.3s ease-in-out,
+                visibility 0.3s ease-in-out,
+                pointer-events 0.3s ease-in-out,
+                background-color 0.4s ease-in-out,
+                border-color 0.4s ease-in-out,
+                box-shadow 0.4s ease-in-out;
+    padding: 1rem 0.7rem; /* match TOC mobile padding */
+  }
+
+  .yt-popover.open {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* Prevent body scroll when YouTube popover is open */
+  body.yt-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+    touch-action: none;
+    -webkit-overflow-scrolling: auto;
+  }
+}
+
+
+
+  </style>
+</head>
+
+<body>
+  
+  
+  <button class="button fixed-button theme-toggle" aria-label="toggle dark mode">
+    <i data-feather="moon"></i>
+  </button>
+  
+  
+  
+  
+  
+  
+<!-- simple_webpage begin main_content block -->
+<div class="content-with-toc" id="content-container">
+  <div class="long-text container max-w-3xl mx-auto bg-white py-4 px-6 md:px-16" id="main-content">
+    
+    
+      <h1 class="text-center text-4xl mt-6 mb-6">User Interaction, Trust, and Social Collaboration (merged)</h1>
+    
+    
+    
+    <div>
+      
+      
+      <script id="combined-meta-json" type="application/json">{"reports": [{"report_index": 0, "title": "Report 1: NotebookLM_V1.md", "headings": [{"level": 2, "heading": "**7\\) Interaction patterns (how users actually *use* it)**"}, {"level": 2, "heading": "**8\\) Trust & verification (your real moat)**"}, {"level": 2, "heading": "**9\\) Social & collaboration**"}], "domains": ["flywheeldistribution.com", "rabbitholes.ai"]}, {"report_index": 1, "title": "Report 2: NotebookLM_v2.md", "headings": [{"level": 2, "heading": "**1\\) Product thesis (why this wins)**"}, {"level": 2, "heading": "**2\\) Who it’s for (initial personas)**"}, {"level": 2, "heading": "**3\\) Core jobs-to-be-done**"}, {"level": 2, "heading": "**4\\) Non-negotiable principles**"}, {"level": 2, "heading": "**5\\) System overview (mental model)**"}, {"level": 2, "heading": "**6\\) Content model & formats (practical decisions that impact value)**"}, {"level": 2, "heading": "**7\\) Usage patterns (how users actually interact with it)**"}], "domains": ["rabbitholes.ai"]}], "clusters": [{"combined_heading": "Actual User Interaction Patterns", "members": [{"report_index": 0, "heading": "**7\\) Interaction patterns (how users actually *use* it)**", "level": 2}, {"report_index": 1, "heading": "**7\\) Usage patterns (how users actually interact with it)**", "level": 2}]}, {"combined_heading": "**8\\) Trust & verification (your real moat)**", "members": [{"report_index": 0, "heading": "**8\\) Trust & verification (your real moat)**", "level": 2}]}, {"combined_heading": "**9\\) Social & collaboration**", "members": [{"report_index": 0, "heading": "**9\\) Social & collaboration**", "level": 2}]}, {"combined_heading": "**1\\) Product thesis (why this wins)**", "members": [{"report_index": 1, "heading": "**1\\) Product thesis (why this wins)**", "level": 2}]}, {"combined_heading": "**2\\) Who it’s for (initial personas)**", "members": [{"report_index": 1, "heading": "**2\\) Who it’s for (initial personas)**", "level": 2}]}, {"combined_heading": "**3\\) Core jobs-to-be-done**", "members": [{"report_index": 1, "heading": "**3\\) Core jobs-to-be-done**", "level": 2}]}, {"combined_heading": "**4\\) Non-negotiable principles**", "members": [{"report_index": 1, "heading": "**4\\) Non-negotiable principles**", "level": 2}]}, {"combined_heading": "**5\\) System overview (mental model)**", "members": [{"report_index": 1, "heading": "**5\\) System overview (mental model)**", "level": 2}]}, {"combined_heading": "**6\\) Content model & formats (practical decisions that impact value)**", "members": [{"report_index": 1, "heading": "**6\\) Content model & formats (practical decisions that impact value)**", "level": 2}]}], "sources": {"domains": [{"domain": "flywheeldistribution.com", "reports": [0]}, {"domain": "rabbitholes.ai", "reports": [0, 1]}], "per_report_domains": [["flywheeldistribution.com", "rabbitholes.ai"], ["rabbitholes.ai"]]}}</script>
+      
+      
+      <div class="content">
+        <h2>Actual User Interaction Patterns</h2>
+<ul>
+<li>
+<p>Drop &amp; go: paste a link or upload a file → auto-extract structure, references, and a
+<strong>progressive/expandable summary</strong> with pop-out sections.</p>
+</li>
+<li>
+<p>“Check citations”: one-click run → verdicts inline; hover to see quoted evidence and
+source snapshot; drill into chains (citation-of-citation).</p>
+</li>
+<li>
+<p>“Deep analysis”: run a multi-step flow (claims extraction → related-sources search →
+consistency pass).</p>
+</li>
+<li>
+<p>“Compare”: pick docs/sections → side-by-side deltas on claims and citations; show
+conflicts and missing references.</p>
+</li>
+<li>
+<p><a href="https://www.rabbitholes.ai/">Rabbit holes</a>: for any paragraph, “find 15 related
+sources” and attach them as a sub-thread.</p>
+</li>
+<li>
+<p>Simplify: for any paragraph, summarize in one concise sentence.</p>
+</li>
+<li>
+<p>Driving mode / podcast: generate an audio brief; later, tap to expand sections that
+were surprising or unclear.</p>
+</li>
+</ul>
+<h2>8) Trust &amp; verification (your real moat)</h2>
+<ul>
+<li>
+<p><strong>Citation verification</strong> (Josh): exact-quote matching, snapshotting, and chain depth
+controls.</p>
+</li>
+<li>
+<p><strong>Claims extraction</strong> (Steve/Jamie J): structured claims with <strong>bring-your-own
+model/API</strong>; allow high-cost “spend more tokens” runs.</p>
+</li>
+<li>
+<p><strong>Semantic consistency</strong> (Ben S): cross-check claims across sections/sources;
+highlight contradictions and unsupported inferences.</p>
+</li>
+<li>
+<p><strong>Human-in-the-loop</strong>: mark disputes, add notes, override with rationale; build
+reviewer reputation over time.</p>
+</li>
+</ul>
+<hr />
+<h2>9) Social &amp; collaboration</h2>
+<ul>
+<li>
+<p><strong><a href="https://www.rabbitholes.ai/">Public links</a></strong> with embedded progressive summary and
+inline provenance.</p>
+</li>
+<li>
+<p><strong>Fork model</strong>: anyone can fork your analysis; forks retain lineage + automatic
+attribution.</p>
+</li>
+<li>
+<p><strong>Knowledge maps</strong>: saved topic graphs you can import or merge, benefiting from
+others’ curated trails.</p>
+</li>
+<li>
+<p><strong>Critique &amp; annotation</strong>: public comments on claims/citations; optional private
+workspaces.</p>
+</li>
+<li>
+<p><strong><a href="https://www.flywheeldistribution.com/">Distribution flywheel</a></strong>: share links
+anywhere → recipients land in a great reader → some fork or install modules →
+ecosystem grows.</p>
+</li>
+</ul>
+<h2>1) Product thesis (why this wins)</h2>
+<p>People don’t just “summarize a doc.”
+They <em>accumulate context</em> across links, files, citations, claims, podcasts, and
+conversations—then remix, verify, and share.
+Your wedge is a <strong>modular base layer</strong> that:</p>
+<ul>
+<li>
+<p>captures/organizes context once (documents, citations, audio, claims),</p>
+</li>
+<li>
+<p>runs <strong>pluggable AI flows</strong> (open/closed, free/paid),</p>
+</li>
+<li>
+<p>makes work <strong>socially compounding</strong> (fork, attribute, remix),</p>
+</li>
+<li>
+<p>and builds <strong>trust</strong> (verification + explainability) into the reading experience.
+NotebookLM shows appetite for this, but it’s closed, monolithic, and half-baked for
+power users. Your advantage: <strong>extensibility + social reuse + trust</strong>.</p>
+</li>
+</ul>
+<hr />
+<h2>2) Who it’s for (initial personas)</h2>
+<ul>
+<li>
+<p><strong>Investigative/Academic researchers:</strong> citation-heavy work, provenance sensitive.</p>
+</li>
+<li>
+<p><strong>Analyst/operator teams (policy, finance, security, product):</strong> compare sources,
+track claims, ship reports.</p>
+</li>
+<li>
+<p><strong>Developers/agents builders:</strong> publish flows/modules, monetize, BYO-API-keys.</p>
+</li>
+<li>
+<p><strong>Creators/curators (podcast/newsletters):</strong> turn research into audio, posts, and
+shareable “knowledge maps.”
+Anchor early design to these.</p>
+</li>
+</ul>
+<hr />
+<h2>3) Core jobs-to-be-done</h2>
+<ol>
+<li>
+<p><strong>Keep context</strong>: import links/files/audio, keep them navigable, annotatable, and
+shareable.</p>
+</li>
+<li>
+<p><strong>Trust the text</strong>: verify citations, extract &amp; reconcile claims, surface conflicts.</p>
+</li>
+<li>
+<p><strong>Accelerate understanding</strong>: progressive summaries, pop-outs, “rabbit holes,” and
+targeted related-source discovery.</p>
+</li>
+<li>
+<p><strong>Compare &amp; synthesize</strong>: contrast sections across multiple docs and their citations.</p>
+</li>
+<li>
+<p><strong>Remix &amp; distribute</strong>: fork analyses, publish read-only reports, generate
+audio/podcast versions.</p>
+</li>
+<li>
+<p><strong>Extend &amp; monetize</strong>: run community modules (open/closed) with rev share and BYO
+keys.</p>
+</li>
+</ol>
+<hr />
+<h2>4) Non-negotiable principles</h2>
+<ul>
+<li>
+<p><strong>Open boundaries, strong spine:</strong> a stable base layer + open interfaces; modules can
+be OSS or closed.</p>
+</li>
+<li>
+<p><strong>Transparent provenance:</strong> every claim/sentence can show sources and verification
+state.</p>
+</li>
+<li>
+<p><strong>Interruptible &amp; controllable:</strong> flows pause/resume, budgeted tokens, and
+user-governed cost knobs.</p>
+</li>
+<li>
+<p><strong>Social by default, private by choice:</strong> simple public links/forks with granular
+permissions.</p>
+</li>
+<li>
+<p><strong>Portable artifacts:</strong> work exports cleanly; no data hostage.</p>
+</li>
+</ul>
+<hr />
+<h2>5) System overview (mental model)</h2>
+<p><strong>Base Layer (the “spine”)</strong></p>
+<ul>
+<li>
+<p><strong>Corpus</strong>: normalized items (docs/links/audio) + metadata.</p>
+</li>
+<li>
+<p><strong>Citations/Claims graph</strong>: edges between texts, references, and extracted claims.</p>
+</li>
+<li>
+<p><strong>Annotation layer</strong>: highlights, notes, verdicts, and module outputs.</p>
+</li>
+<li>
+<p><strong>Flows runtime</strong>: runs modules as steps; supports interrupt/resume, budgets, and
+caching.</p>
+</li>
+<li>
+<p><strong>Sharing &amp; forks</strong>: immutable snapshots with lineage + attribution.
+<strong>Modules (the “muscle”)</strong></p>
+</li>
+<li>
+<p>Verification, claim extraction, related-sources discovery (e.g., Exa-like), text
+cleanup, semantic consistency, audio creation, expert-mode summaries, etc.</p>
+</li>
+<li>
+<p><strong>Open or closed</strong>, free or paid, <strong>rev share</strong> supported, <strong>BYO API keys</strong> allowed.</p>
+</li>
+<li>
+<p>Optionally expose capabilities via an <strong>MCP-like</strong> interface so modules are
+composable. <strong>Social Layer (the “network”)</strong></p>
+</li>
+<li>
+<p>Public read-only reports, <strong>forkable analyses</strong>, <strong>knowledge maps</strong> you can
+import/merge.</p>
+</li>
+<li>
+<p>Reputation/ratings for modules and public artifacts.</p>
+</li>
+</ul>
+<hr />
+<h2>6) Content model &amp; formats (practical decisions that impact value)</h2>
+<ul>
+<li>
+<p><strong>Primary content</strong>: Markdown (human-friendly) + <strong>frontmatter</strong> for metadata.</p>
+</li>
+<li>
+<p><strong>Annotation &amp; graph</strong>: a portable <strong>sidecar</strong> (e.g., JSON) storing highlights,
+claims, citation links, module outputs, and verdicts.
+Keeps Markdown clean and exportable.</p>
+</li>
+<li>
+<p><strong>Citations</strong>: canonical fields (source URL/DOI, snapshot hash, quoted span, retrieval
+date).</p>
+</li>
+<li>
+<p><strong>Claims</strong>: text span, polarity, scope, confidence, linked evidence, verification
+state (unverified, machine-verified, human-reviewed).</p>
+</li>
+<li>
+<p><strong>Audio</strong>: transcripts are first-class items tied to the same graph (supports “better
+Google podcast workflow”).</p>
+</li>
+<li>
+<p><strong>Interchange</strong>: one zipped bundle per project: <code>/docs</code>, <code>/media</code>, <code>/annotations</code>,
+manifest. This supports open-sourcing, forking, and “copy-left” options later.
+(These aren’t implementation minutiae—they’re the <em>value backbone</em> for portability,
+trust, and social remix.)</p>
+</li>
+</ul>
+<hr />
+
+      </div>
+      
+    </div>
+  </div>
+  
+  <!-- Mobile TOC toggle -->
+  <button class="button fixed-button floating-button toc-toggle" id="toc-toggle" aria-label="Toggle table of contents" style="display: none;">
+    <i data-feather="list"></i>
+  </button>
+  
+  <!-- Mobile TOC Backdrop -->
+  <div class="toc-backdrop" id="toc-backdrop"></div>
+  
+  <!-- TOC Container -->
+  <aside class="toc-container" id="toc-container" aria-label="Table of contents">
+    <div class="toc">
+      <a href="#" class="toc-link toc-title" id="toc-title-link">Contents</a>
+      <ul class="toc-list" id="toc-list">
+        <!-- TOC items will be populated by JavaScript -->
+      </ul>
+    </div>
+  </aside>
+
+</div>
+<!-- simple_webpage end main_content block -->
+
+  
+  
+
+
+<div class="yt-backdrop" id="yt-backdrop"></div>
+<div id="yt-popover" class="yt-popover" aria-hidden="true">
+  <div class="yt-popover-header">
+    <div class="yt-title" id="yt-title"></div>
+    <div class="yt-controls">
+      <button class="button yt-maximize" aria-label="maximize video"><i data-feather="maximize"></i></button>
+      <button class="button yt-close" aria-label="close video"><i data-feather="x"></i></button>
+    </div>
+  </div>
+  <div class="yt-player-wrap">
+    <iframe
+      id="yt-iframe"
+      class="yt-iframe"
+      title="YouTube video player"
+      frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+    ></iframe>
+  </div>
+</div>
+
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Add copy buttons to code blocks
+      document.querySelectorAll('pre').forEach(pre => {
+        // Skip if already has a copy button (check parent for wrapper)
+        if (pre.parentElement.classList.contains('code-block-wrapper')) {
+          return;
+        }
+        
+        // Create wrapper div
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+        
+        // Insert wrapper before pre and move pre inside it
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+        
+        // Create copy button
+        const copyButton = document.createElement('button');
+        copyButton.className = 'code-copy-button';
+        copyButton.setAttribute('aria-label', 'Copy code');
+        
+        const copyIcon = typeof feather !== 'undefined' ? feather.icons.copy.toSvg() : '<i data-feather="copy"></i>';
+        const checkIcon = typeof feather !== 'undefined' ? feather.icons.check.toSvg() : '<i data-feather="check"></i>';
+        
+        copyButton.innerHTML = copyIcon;
+        copyButton.addEventListener('click', async () => {
+          const codeElement = pre.querySelector('code') || pre;
+          const textToCopy = (codeElement.textContent || codeElement.innerText).trim();
+          
+          // Works on modern browsers.
+          navigator.clipboard.writeText(textToCopy).then(() => {
+            copyButton.innerHTML = checkIcon;
+            copyButton.classList.add('copied');
+            
+            // Reset after 2 seconds
+            setTimeout(() => {
+              copyButton.innerHTML = copyIcon;
+              copyButton.classList.remove('copied');
+            }, 2000);
+          }).catch(err => {
+            console.error('Failed to copy text: ', err);
+          });
+        });
+        
+        // Add button to wrapper, not to pre
+        wrapper.appendChild(copyButton);
+      });
+      
+      // Theme toggle (if present on page)
+      const themeToggleButton = document.querySelector('.theme-toggle');
+      if (themeToggleButton) {
+        themeToggleButton.addEventListener('click', () => {
+          const currentTheme = document.documentElement.dataset.theme;
+          const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+          applyTheme(newTheme);
+        });
+      }
+      
+      // Send messages to the parent window, in case we are in a viewport where that matters
+      // (e.g. an iframe tooltip).
+      // Request a resize of the parent viewport. This iframe size message format isn't
+      // standardized by ResizeObserver, but is common. It is supported by Kerm.
+      const content = document.body;
+      console.log("Suggesting resize to parent:", content.offsetWidth, content.offsetHeight);
+
+      window.parent.postMessage({
+        type: 'resize',
+        width: Math.max(content.offsetWidth, 600),
+        height: Math.max(content.offsetHeight, 100)
+      }, '*');
+
+      // Wrap tables within the main content area for horizontal scrolling.
+      const containers = [];
+      document.querySelectorAll('.long-text').forEach(el => {
+        const pane = el.querySelector('.tab-pane');
+        containers.push(pane || el);
+      });
+      containers.forEach(container => {
+        // Find all tables within the container.
+        const tables = Array.from(container.querySelectorAll('table'));
+        tables.forEach(table => {
+          // Skip tables already in table-container divs
+          if (table.parentNode.classList.contains('table-container')) {
+            return;
+          }
+          try {
+            // Create the wrapper.
+            const wrapper = document.createElement('div');
+            wrapper.className = 'table-container';
+            // Get the parent and insert the wrapper where the table is, then move the table into the wrapper.
+            const parent = table.parentNode;
+            parent.insertBefore(wrapper, table);
+            wrapper.appendChild(table);
+          } catch (e) {
+            console.error("Error wrapping table:", e);
+          }
+        });
+      });
+      
+      // Initialize Feather icons once at the end, after all DOM manipulation.
+      if (typeof feather !== 'undefined') {
+        feather.replace();
+      }
+    });
+
+    // Double-click to expand (e.g. expand tooltip to popover).
+    document.addEventListener('dblclick', () => {
+      console.log("Sending expand message to parent");
+      window.parent.postMessage({
+        type: 'expand'
+      }, '*');
+    });
+
+    // Escape to close tooltip or popover.
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        console.log("Sending close message to parent");
+        window.parent.postMessage({
+          type: 'close'
+        }, '*');
+      }
+    });
+
+
+  </script>
+  
+
+
+<!-- simple_webpage begin scripts_extra block -->
+<script>
+// Table of Contents functionality
+function initTOC() {
+  const tocContainer = document.getElementById('toc-container');
+  const tocList = document.getElementById('toc-list');
+  const tocToggle = document.getElementById('toc-toggle');
+  const contentContainer = document.getElementById('content-container');
+  const mainContent = document.getElementById('main-content');
+  const combinedMetaEl = document.getElementById('combined-meta-json');
+  
+  if (!tocContainer || !tocList || !mainContent) {
+    console.debug("TOC not initialized: missing elements");
+    return;
+  }
+  
+  const tocBreakpoint = parseInt(
+    getComputedStyle(document.documentElement)
+      .getPropertyValue('--toc-breakpoint')
+      .replace('px', '')
+  );
+  
+  // Find all headings in the main content
+  const headings = mainContent.querySelectorAll('h1, h2, h3');
+  // Only show TOC if we have toc_min_headings (default 10) or more headings
+  const tocThreshold = 5;
+  
+  if (headings.length < tocThreshold) {
+    // TOC is disabled
+    contentContainer.classList.remove('content-with-toc');
+    if (tocToggle) {
+      tocToggle.style.display = 'none';
+    }
+    console.debug("TOC hidden: not enough headings");
+    return;
+  }
+
+  // TOC is enabled
+  contentContainer.classList.add('has-toc');  // This triggers grid layout
+  mainContent.classList.add('with-toc');
+  document.body.classList.add('page-has-toc');
+  
+  if (tocToggle) {
+    tocToggle.style.display = 'flex';
+    // Ensure feather icon is rendered after making visible
+    if (typeof feather !== 'undefined') {
+      feather.replace();
+    }
+  }
+  
+  // Generate TOC items from content headings
+  tocList.innerHTML = '';
+  
+  // If there is only one h1, skip it as it is the title of the page.
+  let filteredHeadings = Array.from(headings);
+  if (headings.length > 0) {
+    const firstHeading = headings[0];
+    const h1Count = filteredHeadings.filter(h => h.tagName.toLowerCase() === 'h1').length;
+
+    if (firstHeading.tagName.toLowerCase() === 'h1' && h1Count === 1) {
+      filteredHeadings = filteredHeadings.slice(1);
+    }
+  }
+  
+  filteredHeadings.forEach((heading, index) => {
+    // Ensure heading has an ID
+    if (!heading.id) {
+      const text = heading.textContent.trim().toLowerCase()
+        .replace(/[^\w\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+      heading.id = text || `heading-${index}`;
+    }
+    
+    const level = heading.tagName.toLowerCase();
+    const text = heading.textContent.trim();
+    
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = `#${heading.id}`;
+    a.textContent = text;
+    a.className = `toc-link toc-${level}`;
+    
+    li.appendChild(a);
+    tocList.appendChild(li);
+  });
+
+  // If structured combine metadata exists, create modal UI and button
+  if (combinedMetaEl && combinedMetaEl.textContent) {
+    try {
+      const meta = JSON.parse(combinedMetaEl.textContent);
+      const reports = meta.reports || [];
+      const clusters = meta.clusters || [];
+      const sources = (meta.sources && meta.sources.domains) || [];
+
+      // Add button in header next to theme toggle
+      const headerTarget = document.querySelector('.theme-toggle')?.parentElement || document.body;
+      const btn = document.createElement('button');
+      btn.className = 'button toc-analysis-button';
+      btn.textContent = 'Combined Analysis';
+      btn.style.marginLeft = '0.5rem';
+      headerTarget.appendChild(btn);
+
+        // Modal elements
+        const modalBackdrop = document.createElement('div');
+        modalBackdrop.className = 'modal-backdrop';
+        const modal = document.createElement('div');
+        modal.className = 'modal-panel';
+        const modalHeader = document.createElement('div');
+        modalHeader.className = 'modal-header';
+        const modalTitle = document.createElement('div');
+        modalTitle.className = 'modal-title';
+        modalTitle.textContent = 'Combined Analysis';
+        const modalClose = document.createElement('button');
+        modalClose.className = 'button modal-close';
+        modalClose.innerHTML = (typeof feather !== 'undefined' ? feather.icons.x.toSvg() : '×');
+        modalHeader.appendChild(modalTitle);
+        modalHeader.appendChild(modalClose);
+        const modalTabs = document.createElement('div');
+        modalTabs.className = 'toc-tabs';
+        const tabReports = document.createElement('button'); tabReports.className = 'toc-tab active'; tabReports.textContent = 'Reports';
+        const tabCombined = document.createElement('button'); tabCombined.className = 'toc-tab'; tabCombined.textContent = 'Combined';
+        const tabSources = document.createElement('button'); tabSources.className = 'toc-tab'; tabSources.textContent = 'Sources';
+        modalTabs.appendChild(tabReports); modalTabs.appendChild(tabCombined); modalTabs.appendChild(tabSources);
+        const panelReports = document.createElement('div'); panelReports.className = 'toc-panel';
+        const panelCombined = document.createElement('div'); panelCombined.className = 'toc-panel'; panelCombined.style.display = 'none';
+        const panelSources = document.createElement('div'); panelSources.className = 'toc-panel'; panelSources.style.display = 'none';
+
+        // Build per-report headings (same as previous card version)
+        reports.forEach((r) => {
+          const group = document.createElement('div'); group.className = 'toc-report-group';
+          const title = document.createElement('div'); title.className = 'toc-report-title'; title.textContent = r.title || `Report ${r.report_index + 1}`;
+          const list = document.createElement('ul'); list.className = 'toc-report-list';
+          (r.headings || []).forEach((h) => {
+            const li = document.createElement('li');
+            li.className = `toc-report-item h${h.level}`;
+            const clean = (h.heading || '')
+              .replace(/^\*\*(.*)\*\*$/, '$1')
+              .replace(/\\([\\()_*])/g, '$1');
+            li.textContent = clean;
+            list.appendChild(li);
+          });
+          group.appendChild(title);
+          group.appendChild(list);
+          panelReports.appendChild(group);
+        });
+
+        // Build combined list
+        const cList = document.createElement('ul'); cList.className = 'toc-combined-list';
+        clusters.forEach((c) => {
+          const li = document.createElement('li'); li.className = 'toc-combined-item';
+          const h = document.createElement('div'); h.className = 'toc-combined-heading';
+          const cleanCombined = (c.combined_heading || '')
+            .replace(/^\*\*(.*)\*\*$/, '$1')
+            .replace(/\\([\\()_*])/g, '$1');
+          h.textContent = cleanCombined;
+          const uniqueReports = Array.from(new Set((c.members || []).map(mm => (mm.report_index ?? 0))));
+          if ((c.members || []).length <= 1) {
+            // Single source — add report badges next to heading
+            const badgeWrap = document.createElement('span');
+            badgeWrap.style.marginLeft = '0.5rem';
+            uniqueReports.forEach(rid => {
+              const b = document.createElement('span'); b.className = 'badge badge-report'; b.textContent = `R${(rid + 1)}`; badgeWrap.appendChild(b);
+            });
+            h.appendChild(badgeWrap);
+            li.appendChild(h);
+            cList.appendChild(li);
+          } else {
+            // Multiple sources — list each member on its own line
+            const m = document.createElement('div'); m.className = 'toc-combined-members';
+            (c.members || []).forEach((mm) => {
+              const line = document.createElement('div');
+              const badge = document.createElement('span'); badge.className = 'badge badge-report'; badge.textContent = `R${(mm.report_index ?? 0) + 1}`;
+              const text = document.createElement('span'); text.style.marginLeft = '0.4rem';
+              text.textContent = String(mm.heading || '').replace(/^\*\*(.*)\*\*$/, '$1').replace(/\\([\\()_*])/g, '$1');
+              line.appendChild(badge); line.appendChild(text); m.appendChild(line);
+            });
+            li.appendChild(h); li.appendChild(m); cList.appendChild(li);
+          }
+        });
+        panelCombined.appendChild(cList);
+
+        // Build sources list (root domains + report badges)
+        const sList = document.createElement('ul'); sList.className = 'toc-combined-list';
+        sources.forEach((s) => {
+          const li = document.createElement('li'); li.className = 'toc-combined-item';
+          const row = document.createElement('div'); row.className = 'toc-combined-heading';
+          row.textContent = s.domain;
+          const badges = document.createElement('span'); badges.style.marginLeft = '0.5rem';
+          (s.reports || []).forEach((rid) => { const b = document.createElement('span'); b.className = 'badge badge-report'; b.textContent = `R${(rid + 1)}`; badges.appendChild(b); });
+          row.appendChild(badges);
+          li.appendChild(row);
+          sList.appendChild(li);
+        });
+        panelSources.appendChild(sList);
+
+        // Assemble modal
+        modal.appendChild(modalHeader);
+        modal.appendChild(modalTabs);
+        modal.appendChild(panelReports);
+        modal.appendChild(panelCombined);
+        modal.appendChild(panelSources);
+        document.body.appendChild(modalBackdrop);
+        document.body.appendChild(modal);
+
+        const openModal = () => { modalBackdrop.classList.add('visible'); modal.classList.add('visible'); };
+        const closeModal = () => { modalBackdrop.classList.remove('visible'); modal.classList.remove('visible'); };
+        btn.addEventListener('click', openModal);
+        modalBackdrop.addEventListener('click', closeModal);
+        modalClose.addEventListener('click', closeModal);
+
+        const activate = (name) => {
+          if (name === 'reports') { panelReports.style.display = ''; panelCombined.style.display = 'none'; panelSources.style.display = 'none'; tabReports.classList.add('active'); tabCombined.classList.remove('active'); tabSources.classList.remove('active'); }
+          else if (name === 'combined') { panelReports.style.display = 'none'; panelCombined.style.display = ''; panelSources.style.display = 'none'; tabReports.classList.remove('active'); tabCombined.classList.add('active'); tabSources.classList.remove('active'); }
+          else { panelReports.style.display = 'none'; panelCombined.style.display = 'none'; panelSources.style.display = ''; tabReports.classList.remove('active'); tabCombined.classList.remove('active'); tabSources.classList.add('active'); }
+        };
+        tabReports.addEventListener('click', () => activate('reports'));
+        tabCombined.addEventListener('click', () => activate('combined'));
+        tabSources.addEventListener('click', () => activate('sources'));
+
+        // Removed legacy sidebar wrapper to avoid duplicate UI and variable collisions
+    } catch (e) {
+      console.warn('Failed to parse combine metadata', e);
+    }
+  }
+  
+  // Mobile TOC toggle functionality
+  if (tocToggle) {
+    const tocBackdrop = document.getElementById('toc-backdrop');
+    let scrollPosition = 0;
+    
+    // Calculate scrollbar width
+    const getScrollbarWidth = () => {
+      // Create a temporary div with scrollbar
+      const outer = document.createElement('div');
+      outer.style.visibility = 'hidden';
+      outer.style.overflow = 'scroll';
+      outer.style.msOverflowStyle = 'scrollbar';
+      document.body.appendChild(outer);
+      
+      // Add inner div
+      const inner = document.createElement('div');
+      outer.appendChild(inner);
+      
+      // Calculate scrollbar width
+      const scrollbarWidth = outer.offsetWidth - inner.offsetWidth;
+      
+      // Clean up
+      outer.parentNode.removeChild(outer);
+      
+      return scrollbarWidth;
+    };
+    
+    const openTOC = () => {
+      // Save current scroll position
+      scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
+      
+      // Calculate scrollbar width and add padding to prevent shift
+      const scrollbarWidth = getScrollbarWidth();
+      const hasVerticalScrollbar = document.documentElement.scrollHeight > window.innerHeight;
+      
+      // Add classes to show TOC and prevent body scroll
+      tocContainer.classList.add('mobile-visible');
+      if (tocBackdrop) tocBackdrop.classList.add('visible');
+      document.body.classList.add('toc-open');
+      
+      // Set body position to maintain scroll position while fixed
+      document.body.style.top = `-${scrollPosition}px`;
+      
+      // Add padding to compensate for scrollbar removal (only if there was a scrollbar)
+      if (hasVerticalScrollbar && scrollbarWidth > 0) {
+        document.body.style.paddingRight = `${scrollbarWidth}px`;
+      }
+    };
+    
+    const closeTOC = () => {
+      // Remove classes
+      tocContainer.classList.remove('mobile-visible');
+      if (tocBackdrop) tocBackdrop.classList.remove('visible');
+      document.body.classList.remove('toc-open');
+      
+      // Restore body position and scroll
+      document.body.style.top = '';
+      document.body.style.paddingRight = '';
+      window.scrollTo(0, scrollPosition);
+    };
+    
+    tocToggle.addEventListener('click', () => {
+      if (tocContainer.classList.contains('mobile-visible')) {
+        closeTOC();
+      } else {
+        openTOC();
+      }
+    });
+    
+    // Close TOC when clicking backdrop
+    if (tocBackdrop) {
+      tocBackdrop.addEventListener('click', closeTOC);
+    }
+    
+    // Update the existing click handler to use closeTOC
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth < tocBreakpoint && 
+          tocContainer.classList.contains('mobile-visible') &&
+          !tocContainer.contains(e.target) && 
+          !tocToggle.contains(e.target)) {
+        closeTOC();
+      }
+    });
+    
+    // Prevent touch events from propagating through TOC
+    tocContainer.addEventListener('touchmove', (e) => {
+      e.stopPropagation();
+    }, { passive: false });
+    
+    // Additional scroll prevention for iOS and other edge cases
+    let touchStartY = 0;
+    
+    // Track touch start position
+    tocContainer.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    
+    // Prevent overscroll on TOC container
+    tocContainer.addEventListener('touchmove', (e) => {
+      const touchY = e.touches[0].clientY;
+      const scrollTop = tocContainer.scrollTop;
+      const scrollHeight = tocContainer.scrollHeight;
+      const height = tocContainer.clientHeight;
+      const isScrollingUp = touchY > touchStartY;
+      const isScrollingDown = touchY < touchStartY;
+      
+      // Prevent scroll when at boundaries
+      if ((isScrollingUp && scrollTop <= 0) || 
+          (isScrollingDown && scrollTop + height >= scrollHeight)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+    
+    // Prevent any scrolling on the backdrop
+    if (tocBackdrop) {
+      tocBackdrop.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+      }, { passive: false });
+    }
+  }
+  
+  // Add smooth scrolling and active state management
+  const tocLinks = tocList.querySelectorAll('.toc-link');
+  tocLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = link.getAttribute('href').substring(1);
+      const target = document.getElementById(targetId);
+      
+      if (target) {
+        // Close TOC first on mobile
+        if (window.innerWidth < tocBreakpoint) {
+          tocContainer.classList.remove('mobile-visible');
+          document.getElementById('toc-backdrop')?.classList.remove('visible');
+          document.body.classList.remove('toc-open');
+          document.body.style.top = '';
+        }
+        
+        target.scrollIntoView({ 
+          behavior: 'smooth',
+          block: 'start'
+        });
+        tocLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        
+      }
+    });
+  });
+  
+  // Add click handler for Contents title link
+  const tocTitleLink = document.getElementById('toc-title-link');
+  if (tocTitleLink) {
+    tocTitleLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      scrollToTop();
+    });
+  }
+  
+  // Scroll to top function
+  function scrollToTop() {
+    // Close TOC first on mobile
+    if (window.innerWidth < tocBreakpoint) {
+      tocContainer.classList.remove('mobile-visible');
+      document.getElementById('toc-backdrop')?.classList.remove('visible');
+      document.body.classList.remove('toc-open');
+      document.body.style.top = '';
+    }
+    
+    // Scroll to top
+    window.scrollTo({ 
+      top: 0, 
+      behavior: 'smooth' 
+    });
+  }
+  
+  // Helper function to check if TOC toggle should be visible
+  const updateTocToggleVisibility = () => {
+    if (tocToggle && tocLinks.length > 0) {
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const activeLink = tocList.querySelector('.toc-link.active');
+      const firstTocLink = tocLinks[0];
+      
+      // Only show toggle if:
+      // 1. We've scrolled down at least 100px from the top, AND
+      // 2. We're past the first section (activeLink exists and is not the first)
+      const hasScrolled = scrollTop > 100;
+      const isPastFirstSection = activeLink && activeLink !== firstTocLink;
+      const showToggle = hasScrolled && isPastFirstSection;
+      
+      tocToggle.classList.toggle('show-toggle', showToggle);
+    }
+  };
+  
+  // Intersection Observer for active state
+  const observerOptions = {
+    rootMargin: '-20% 0% -70% 0%',
+    threshold: 0
+  };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(link => link.classList.remove('active'));
+        const activeLink = tocList.querySelector(`a[href="#${entry.target.id}"]`);
+        if (activeLink) {
+          activeLink.classList.add('active');
+        }
+      }
+    });
+    
+    // Update toggle visibility after intersection changes
+    updateTocToggleVisibility();
+  }, observerOptions);
+  
+  filteredHeadings.forEach(heading => observer.observe(heading));
+  
+  // Update toggle visibility on scroll
+  let scrollTimeout;
+  window.addEventListener('scroll', () => {
+    // Throttle scroll events for performance
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(updateTocToggleVisibility, 16); // ~60fps
+  });
+  
+  // Initial check
+  updateTocToggleVisibility();
+}
+
+// Initialize immediately, no setTimeout
+document.addEventListener('DOMContentLoaded', () => {
+  initTOC();
+  if (typeof feather !== 'undefined') {
+    feather.replace();
+  }
+}); 
+/* -----------------------------------------------------------------------------
+   Core tooltip functionality and utilities
+   ----------------------------------------------------------------------------- */
+
+// Tooltip configuration constants
+const TOOLTIP_CONFIG = {
+  // Timing delays (in milliseconds)
+  delays: {
+    show: 500,           // Delay before showing tooltip
+    hide: 2500,          // Default delay before hiding tooltip
+    hideWideRight: 4000, // Delay for wide-right tooltips (farther away)
+    hideMovingToward: 500, // Shorter delay when mouse moving toward tooltip
+    hideLinkClick: 300,  // Delay after clicking a link in tooltip
+  },
+  
+  // Spacing and sizing (in pixels)
+  spacing: {
+    viewportMargin: 10,  // Minimum distance from viewport edges
+    tooltipGap: 10,      // Gap between trigger and tooltip
+    wideRightMargin: 16, // Margin for wide-right positioning (1rem)
+    mouseTrackMargin: 20, // Margin for mouse movement detection
+    mobileTopMargin: 20,  // Top margin for mobile positioning
+  },
+  
+  // Default dimensions
+  dimensions: {
+    defaultWidth: 320,   // Fallback tooltip width
+    defaultHeight: 200,  // Fallback tooltip height
+    minWideRightWidth: 320, // Minimum space needed for wide-right
+    mobileMaxWidth: 768, // Maximum width for mobile tooltips (48rem = 768px at 16px base)
+  },
+  
+  // Breakpoints (match CSS breakpoints)
+  breakpoints: {
+    mobile: 640,         // Mobile breakpoint (actual mobile devices)
+    tablet: 768,         // Tablet breakpoint
+    wide: 1200,          // Wide screen breakpoint
+  },
+  
+  // Content limits
+  content: {
+    maxFootnoteLength: 400, // Maximum characters for footnote tooltips
+    minFootnoteLength: 5,   // Minimum characters to show tooltip
+    maxInternalLinkLength: 1000, // Maximum characters for internal link tooltips
+    minInternalLinkLength: 10,  // Minimum characters to show tooltip
+  }
+};
+
+// Tooltip utility functions
+const TooltipUtils = {
+  // Sanitize text content for safe HTML attribute usage
+  sanitizeText(text) {
+    return text
+      .replace(/\s+/g, ' ')  // Normalize whitespace
+      .trim()
+      .replace(/"/g, '&quot;')  // Escape quotes
+      .replace(/</g, '&lt;')    // Escape HTML
+      .replace(/>/g, '&gt;');
+  },
+  
+  // Extract clean content from an element
+  extractContent(element, html = false) {
+    // Clone the element to avoid modifying the original
+    const clone = element.cloneNode(true);
+    
+    // Remove unwanted elements (like the footnote back-link)
+    const backLinks = clone.querySelectorAll('.footnote');
+    backLinks.forEach(link => link.remove());
+    
+    // Return HTML or text content
+    return html ? (clone.innerHTML || '') : (clone.textContent || clone.innerText || '');
+  },
+  
+  // Extract clean text content from an element
+  extractTextContent(element) {
+    return this.extractContent(element, false);
+  },
+  
+  // Extract clean HTML content from an element (preserving links)
+  extractHtmlContent(element) {
+    return this.extractContent(element, true);
+  },
+  
+  // Add footnote navigation button to tooltip content
+  addFootnoteNavigationButton(content, footnoteId) {
+    const navButton = `<span class="footnote-nav-container">
+      <a href="#${footnoteId}" class="footnote" data-footnote-id="${footnoteId}" title="Go to footnote">&nbsp;↓&nbsp;</a>
+    </span>`;
+    return content + navButton;
+  },
+  
+  // Determine optimal tooltip position based on element location and screen size
+  getOptimalPosition(element) {
+    const viewportWidth = window.innerWidth;
+    
+    // Check if element is inside a table - if so, always use bottom-right positioning
+    // Tables often bleed to the right edge, making wide-right positioning problematic
+    if (element.closest('table')) {
+      return 'bottom-right';
+    }
+    
+    // On wide screens, try to use the sidebar on the right of the main content
+    if (viewportWidth >= TOOLTIP_CONFIG.breakpoints.wide) {
+      const mainContent = document.getElementById('main-content');
+      if (mainContent) {
+        const contentRect = mainContent.getBoundingClientRect();
+        const available = viewportWidth - contentRect.right - TOOLTIP_CONFIG.spacing.wideRightMargin;
+        if (available >= TOOLTIP_CONFIG.dimensions.minWideRightWidth) {
+          return 'wide-right';
+        }
+      }
+    }
+    
+    // For medium and small screens, always start with bottom-right
+    return 'bottom-right';
+  }
+};
+
+/* -----------------------------------------------------------------------------
+   Mobile tap-outside-to-close functionality
+   ----------------------------------------------------------------------------- */
+
+// Mobile interaction manager
+const MobileInteractionManager = {
+  isActive: false,
+  
+  // Initialize mobile interaction handling
+  init() {
+    if (this.isActive) return;
+    
+    // Only activate on mobile screens
+    if (window.innerWidth <= TOOLTIP_CONFIG.breakpoints.mobile) {
+      this.activate();
+    }
+    
+    // Listen for resize events to activate/deactivate
+    window.addEventListener('resize', () => {
+      if (window.innerWidth <= TOOLTIP_CONFIG.breakpoints.mobile) {
+        this.activate();
+      } else {
+        this.deactivate();
+      }
+    });
+  },
+  
+  // Activate mobile interaction handling
+  activate() {
+    if (this.isActive) return;
+    this.isActive = true;
+    document.addEventListener('touchstart', this.handleTouchStart.bind(this), { passive: true });
+    console.debug('Mobile interaction manager activated');
+  },
+  
+  // Deactivate mobile interaction handling
+  deactivate() {
+    if (!this.isActive) return;
+    this.isActive = false;
+    document.removeEventListener('touchstart', this.handleTouchStart.bind(this));
+    console.debug('Mobile interaction manager deactivated');
+  },
+  
+  // Handle touch start events
+  handleTouchStart(event) {
+    // Check if any tooltip is visible
+    const hasVisibleTooltips = Array.from(TooltipManager.activeTooltips.values())
+      .some(state => state.isVisible);
+    
+    if (!hasVisibleTooltips) return;
+    
+    // Check if touch is outside all tooltips
+    const touchedElement = event.target;
+    const isInsideTooltip = touchedElement.closest('.tooltip-element');
+    const isTooltipTrigger = touchedElement.closest('[data-tooltip-trigger]');
+    
+    if (!isInsideTooltip && !isTooltipTrigger) {
+      // Close all tooltips
+      TooltipManager.closeAllTooltips();
+    }
+  }
+};
+
+/* -----------------------------------------------------------------------------
+   Generic tooltip creation and management functions
+   ----------------------------------------------------------------------------- */
+
+// Advanced tooltip manager with real DOM elements
+const TooltipManager = {
+  activeTooltips: new Map(), // Track active tooltip states
+  
+  // Add tooltip to any element with HTML content
+  addTooltip(element, htmlContent, position = 'auto', options = {}) {
+    if (!element || !htmlContent) return;
+    
+    // Check if tooltip already exists for this element
+    if (this.activeTooltips.has(element)) {
+      console.debug('Tooltip already exists for element, skipping creation');
+      return;
+    }
+    
+    const actualPosition = position === 'auto' ? 
+      TooltipUtils.getOptimalPosition(element) : position;
+    
+    // Create real DOM tooltip element
+    const tooltipElement = this.createTooltipElement(htmlContent, actualPosition, options);
+    
+    // Mark the trigger element
+    element.setAttribute('data-tooltip-trigger', 'true');
+    
+    // Determine if we should append to body
+    const viewportWidth = window.innerWidth;
+    const shouldAppendToBody = actualPosition === 'wide-right' || 
+                              viewportWidth <= TOOLTIP_CONFIG.breakpoints.mobile;
+    
+    // Append tooltip to appropriate parent
+    if (shouldAppendToBody) {
+      document.body.appendChild(tooltipElement);
+      element._bodyTooltip = tooltipElement; // Store reference for cleanup
+    } else {
+      element.appendChild(tooltipElement);
+    }
+    
+    // Set up enhanced hover behavior
+    this.setupAdvancedHover(element, tooltipElement, actualPosition, options);
+  },
+  
+  // Create a real DOM tooltip element
+  createTooltipElement(htmlContent, position, options = {}) {
+    const tooltip = document.createElement('div');
+    tooltip.className = `tooltip-element tooltip-${position}`;
+    
+    // Add footnote-specific class if content contains footnote or links
+    if (htmlContent.includes('footnote') || htmlContent.includes('<a') || options.isFootnote) {
+      tooltip.classList.add('footnote-element');
+    }
+    
+    tooltip.innerHTML = htmlContent;
+    
+    // Set up footnote navigation button if present
+    if (options.isFootnote) {
+      this.setupFootnoteNavigation(tooltip, options.footnoteId);
+    }
+    
+    return tooltip;
+  },
+  
+  // Set up footnote navigation link functionality
+  setupFootnoteNavigation(tooltipElement, footnoteId) {
+    const navLink = tooltipElement.querySelector('.footnote-nav-container .footnote');
+    if (navLink) {
+      navLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Navigate to the footnote
+        const footnoteElement = document.getElementById(footnoteId);
+        if (footnoteElement) {
+          footnoteElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          
+          // Close tooltip after navigation
+          setTimeout(() => {
+            const tooltipState = Array.from(this.activeTooltips.values())
+              .find(state => state.tooltipElement === tooltipElement);
+            if (tooltipState) {
+              this.hideTooltip(tooltipState);
+            }
+          }, TOOLTIP_CONFIG.delays.hideLinkClick);
+        }
+      });
+    }
+  },
+  
+  // Set up advanced hover behavior with delays and mouse tracking
+  setupAdvancedHover(triggerElement, tooltipElement, position, options = {}) {
+    const tooltipState = {
+      triggerElement,
+      tooltipElement,
+      position,
+      options,
+      showTimeout: null,
+      hideTimeout: null,
+      isVisible: false
+    };
+    
+    this.activeTooltips.set(triggerElement, tooltipState);
+    
+    // Event handlers
+    const handlers = {
+      triggerEnter: (e) => this.handleTriggerEnter(tooltipState, e),
+      triggerLeave: (e) => this.handleTriggerLeave(tooltipState, e),
+      triggerTouch: (e) => this.handleTriggerTouch(tooltipState, e),
+      tooltipEnter: () => this.handleTooltipEnter(tooltipState),
+      tooltipLeave: () => this.handleTooltipLeave(tooltipState),
+      tooltipClick: (e) => this.handleTooltipClick(tooltipState, e)
+    };
+    
+    // Add event listeners
+    triggerElement.addEventListener('mouseenter', handlers.triggerEnter);
+    triggerElement.addEventListener('mouseleave', handlers.triggerLeave);
+    triggerElement.addEventListener('touchstart', handlers.triggerTouch, { passive: false });
+    tooltipElement.addEventListener('mouseenter', handlers.tooltipEnter);
+    tooltipElement.addEventListener('mouseleave', handlers.tooltipLeave);
+    tooltipElement.addEventListener('click', handlers.tooltipClick);
+    
+    // Store cleanup function
+    tooltipState.cleanupListeners = () => {
+      triggerElement.removeEventListener('mouseenter', handlers.triggerEnter);
+      triggerElement.removeEventListener('mouseleave', handlers.triggerLeave);
+      triggerElement.removeEventListener('touchstart', handlers.triggerTouch);
+      tooltipElement.removeEventListener('mouseenter', handlers.tooltipEnter);
+      tooltipElement.removeEventListener('mouseleave', handlers.tooltipLeave);
+      tooltipElement.removeEventListener('click', handlers.tooltipClick);
+    };
+  },
+  
+  // Handle trigger element mouse enter
+  handleTriggerEnter(tooltipState, event) {
+    // Cancel any pending hide
+    this.clearTimeout(tooltipState, 'hideTimeout');
+    
+    // Start show timer
+    if (!tooltipState.isVisible && !tooltipState.showTimeout) {
+      tooltipState.showTimeout = setTimeout(() => {
+        tooltipState.showTimeout = null;
+        this.showTooltip(tooltipState, event);
+      }, TOOLTIP_CONFIG.delays.show);
+    }
+  },
+  
+  // Handle trigger element mouse leave
+  handleTriggerLeave(tooltipState, event) {
+    // Cancel any pending show
+    this.clearTimeout(tooltipState, 'showTimeout');
+    
+    // Start hide timer if tooltip is visible
+    if (tooltipState.isVisible) {
+      this.startHideTimer(tooltipState, event);
+    }
+  },
+  
+  // Handle touch events on trigger elements (mobile)
+  handleTriggerTouch(tooltipState, event) {
+    // Prevent default to avoid triggering mouse events and navigation
+    event.preventDefault();
+    event.stopPropagation();
+    
+    // If tooltip is already visible, hide it
+    if (tooltipState.isVisible) {
+      this.hideTooltip(tooltipState);
+      return;
+    }
+    
+    // Cancel any pending timers
+    this.clearTimeout(tooltipState, 'hideTimeout');
+    this.clearTimeout(tooltipState, 'showTimeout');
+    
+    // Show tooltip immediately on touch (no delay like hover)
+    this.showTooltip(tooltipState, event);
+  },
+  
+  // Handle tooltip mouse enter
+  handleTooltipEnter(tooltipState) {
+    this.clearTimeout(tooltipState, 'hideTimeout');
+  },
+  
+  // Handle tooltip mouse leave
+  handleTooltipLeave(tooltipState) {
+    if (tooltipState.isVisible) {
+      this.startHideTimer(tooltipState);
+    }
+  },
+  
+  // Handle clicks within tooltip
+  handleTooltipClick(tooltipState, event) {
+    // Allow clicks on all links and buttons within tooltips
+    if (event.target.tagName === 'A' || event.target.tagName === 'BUTTON' || 
+        event.target.closest('a') || event.target.closest('button')) {
+      event.stopPropagation();
+      // Keep tooltip open briefly after clicking a link (except footnote nav link)
+      if (!event.target.closest('.footnote-nav-container')) {
+        this.clearTimeout(tooltipState, 'hideTimeout');
+        tooltipState.hideTimeout = setTimeout(() => {
+          this.hideTooltip(tooltipState);
+        }, TOOLTIP_CONFIG.delays.hideLinkClick);
+      }
+    }
+  },
+  
+  // Clear a specific timeout
+  clearTimeout(tooltipState, timeoutName) {
+    if (tooltipState[timeoutName]) {
+      clearTimeout(tooltipState[timeoutName]);
+      tooltipState[timeoutName] = null;
+    }
+  },
+  
+  // Show tooltip with coordination of other tooltips
+  showTooltip(tooltipState, event = null) {
+    // Close any other open tooltips immediately when showing a new one
+    this.closeAllTooltips(tooltipState.triggerElement);
+    
+    // Clear hide timeout and check if already visible
+    this.clearTimeout(tooltipState, 'hideTimeout');
+    if (tooltipState.isVisible) return;
+    
+    // Prepare tooltip for positioning
+    this.prepareTooltipForDisplay(tooltipState.tooltipElement);
+    
+    // Position tooltip based on type
+    if (tooltipState.position === 'wide-right') {
+      this.positionWideRightTooltip(tooltipState.tooltipElement, tooltipState.triggerElement);
+    } else {
+      this.ensureTooltipWithinBounds(tooltipState.tooltipElement, tooltipState.triggerElement, tooltipState.position);
+    }
+    
+    // Make tooltip visible after positioning
+    this.makeTooltipVisible(tooltipState);
+  },
+  
+  // Prepare tooltip element for display
+  prepareTooltipForDisplay(tooltipElement) {
+    tooltipElement.style.opacity = '0';
+    tooltipElement.style.visibility = 'hidden';
+    tooltipElement.classList.remove('tooltip-visible');
+  },
+  
+  // Make tooltip visible with proper timing
+  makeTooltipVisible(tooltipState) {
+    // Double requestAnimationFrame to ensure layout is complete
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        tooltipState.tooltipElement.style.opacity = '';
+        tooltipState.tooltipElement.style.visibility = '';
+        tooltipState.tooltipElement.classList.add('tooltip-visible');
+        tooltipState.isVisible = true;
+      });
+    });
+  },
+  
+  // Position wide-right tooltips
+  positionWideRightTooltip(tooltipElement, triggerElement) {
+    const triggerRect = triggerElement.getBoundingClientRect();
+    const mainContent = document.getElementById('main-content');
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    
+    if (!mainContent) return;
+    
+    const contentRect = mainContent.getBoundingClientRect();
+    const tooltipWidth = tooltipElement.offsetWidth || TOOLTIP_CONFIG.dimensions.defaultWidth;
+    const tooltipHeight = tooltipElement.offsetHeight || TOOLTIP_CONFIG.dimensions.defaultHeight;
+    
+    // Calculate horizontal position
+    let leftPosition = contentRect.right + TOOLTIP_CONFIG.spacing.wideRightMargin;
+    const maxWidth = viewportWidth - leftPosition - TOOLTIP_CONFIG.spacing.wideRightMargin;
+    
+    if (tooltipWidth > maxWidth) {
+      tooltipElement.style.maxWidth = `${maxWidth}px`;
+    }
+    
+    const finalWidth = Math.min(tooltipWidth, maxWidth);
+    if (leftPosition + finalWidth + TOOLTIP_CONFIG.spacing.wideRightMargin > viewportWidth) {
+      leftPosition = viewportWidth - finalWidth - TOOLTIP_CONFIG.spacing.wideRightMargin;
+    }
+    
+    // Calculate vertical position (centered on trigger)
+    let topPosition = triggerRect.top + (triggerRect.height / 2) - (tooltipHeight / 2);
+    const minTop = TOOLTIP_CONFIG.spacing.mobileTopMargin;
+    const maxTop = viewportHeight - tooltipHeight - TOOLTIP_CONFIG.spacing.mobileTopMargin;
+    topPosition = Math.max(minTop, Math.min(topPosition, maxTop));
+    
+    // Apply positioning
+    tooltipElement.style.left = `${leftPosition}px`;
+    tooltipElement.style.top = `${topPosition}px`;
+  },
+  
+  // Ensure standard tooltips stay within viewport bounds
+  ensureTooltipWithinBounds(tooltipElement, triggerElement, position) {
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    
+    // Skip for wide screens (they use wide-right positioning)
+    if (viewportWidth >= TOOLTIP_CONFIG.breakpoints.wide) return;
+    
+    // Get dimensions
+    const dimensions = this.measureTooltip(tooltipElement);
+    const triggerRect = triggerElement.getBoundingClientRect();
+    
+    // Use bottom-centered positioning for narrow screens
+    if (viewportWidth <= TOOLTIP_CONFIG.breakpoints.mobile) {
+      this.positionBottomCenteredTooltip(tooltipElement, dimensions.width, viewportWidth);
+    } else {
+      this.positionMediumTooltip(tooltipElement, triggerRect, dimensions, viewportWidth, viewportHeight);
+    }
+  },
+  
+  // Measure tooltip dimensions
+  measureTooltip(tooltipElement) {
+    // Temporarily make visible but transparent to measure
+    const originalStyles = {
+      opacity: tooltipElement.style.opacity,
+      pointerEvents: tooltipElement.style.pointerEvents,
+      display: tooltipElement.style.display
+    };
+    
+    tooltipElement.style.opacity = '0';
+    tooltipElement.style.pointerEvents = 'none';
+    tooltipElement.style.display = 'block';
+    
+    const rect = tooltipElement.getBoundingClientRect();
+    const dimensions = {
+      width: rect.width || tooltipElement.offsetWidth || TOOLTIP_CONFIG.dimensions.defaultWidth,
+      height: rect.height || tooltipElement.offsetHeight || TOOLTIP_CONFIG.dimensions.defaultHeight
+    };
+    
+    // Restore original styles
+    Object.assign(tooltipElement.style, originalStyles);
+    
+    return dimensions;
+  },
+  
+  // Position tooltip at bottom center for narrow screens
+  positionBottomCenteredTooltip(tooltipElement, tooltipWidth, viewportWidth) {
+    // Simple approach: full viewport width minus margins
+    const margin = 16; // 1rem margin on all sides
+    
+    // Set tooltip to use viewport width minus margins
+    tooltipElement.style.width = `calc(100vw - ${2 * margin}px)`;
+    tooltipElement.style.maxWidth = 'none';
+    
+    // Apply positioning - 1rem from left and bottom
+    Object.assign(tooltipElement.style, {
+      position: 'fixed',
+      left: `${margin}px`,
+      right: 'auto',
+      bottom: `${margin}px`,
+      top: 'auto',
+      transform: 'none'
+    });
+    
+    // Update classes
+    this.updatePositionClasses(tooltipElement, 'mobile-bottom');
+    
+    // Remove arrow for mobile
+    this.removeArrowStyles(tooltipElement);
+  },
+  
+  // Position tooltip for medium screens
+  positionMediumTooltip(tooltipElement, triggerRect, dimensions, viewportWidth, viewportHeight) {
+    const margin = TOOLTIP_CONFIG.spacing.viewportMargin;
+    const gap = TOOLTIP_CONFIG.spacing.tooltipGap;
+    
+    // Try bottom-right first
+    let idealLeft = triggerRect.left;
+    let idealTop = triggerRect.bottom + gap;
+    
+    // Check if it fits below
+    const fitsBelow = (idealTop + dimensions.height + margin) <= viewportHeight;
+    if (!fitsBelow) {
+      idealTop = triggerRect.top - dimensions.height - gap;
+    }
+    
+    // Constrain to viewport
+    const finalLeft = Math.max(margin, Math.min(idealLeft, viewportWidth - dimensions.width - margin));
+    const finalTop = Math.max(margin, Math.min(idealTop, viewportHeight - dimensions.height - margin));
+    
+    // Apply positioning
+    Object.assign(tooltipElement.style, {
+      position: 'fixed',
+      left: `${finalLeft}px`,
+      top: `${finalTop}px`,
+      right: 'auto',
+      bottom: 'auto',
+      transform: 'none'
+    });
+    
+    // Update classes and arrow
+    const actualPosition = fitsBelow ? 'bottom-right' : 'top-right';
+    this.updatePositionClasses(tooltipElement, actualPosition);
+    this.updateArrowPosition(tooltipElement, triggerRect, finalLeft, finalTop, dimensions.width, dimensions.height, actualPosition);
+  },
+  
+  // Update position classes on tooltip element
+  updatePositionClasses(tooltipElement, newPosition) {
+    const positionClasses = ['bottom-right', 'top-right', 'bottom-left', 'top-left', 'bottom', 'top', 'left', 'right', 'mobile-bottom'];
+    positionClasses.forEach(cls => tooltipElement.classList.remove(`tooltip-${cls}`));
+    tooltipElement.classList.add(`tooltip-${newPosition}`);
+  },
+  
+  // Remove arrow styles
+  removeArrowStyles(tooltipElement) {
+    const existingStyle = tooltipElement.querySelector('style');
+    if (existingStyle) existingStyle.remove();
+  },
+  
+  // Update arrow position to point to trigger
+  updateArrowPosition(tooltipElement, triggerRect, tooltipLeft, tooltipTop, tooltipWidth, tooltipHeight, position) {
+    // Create unique ID for this tooltip
+    const tooltipId = `tooltip-${Math.random().toString(36).substr(2, 9)}`;
+    tooltipElement.setAttribute('data-tooltip-id', tooltipId);
+    
+    // Remove existing arrow style
+    this.removeArrowStyles(tooltipElement);
+    
+    // Calculate arrow position
+    const triggerCenterX = triggerRect.left + (triggerRect.width / 2);
+    const arrowX = triggerCenterX - tooltipLeft;
+    const arrowXPercent = (arrowX / tooltipWidth) * 100;
+    const clampedPercent = Math.max(10, Math.min(90, arrowXPercent));
+    
+    // Generate arrow style based on position
+    const arrowStyle = this.generateArrowStyle(tooltipId, position, clampedPercent);
+    
+    // Apply arrow style
+    if (arrowStyle) {
+      const styleElement = document.createElement('style');
+      styleElement.textContent = arrowStyle;
+      tooltipElement.appendChild(styleElement);
+    }
+  },
+  
+  // Generate CSS for arrow positioning
+  generateArrowStyle(tooltipId, position, xPercent) {
+    const baseStyle = `
+      [data-tooltip-id="${tooltipId}"]::after {
+        left: ${xPercent}% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+    `;
+    
+    if (position === 'bottom-right' || position === 'bottom-left') {
+      return baseStyle + `
+        bottom: 100% !important;
+        top: auto !important;
+        border-bottom-color: var(--color-border-hint) !important;
+        border-top-color: transparent !important;
+        border-left-color: transparent !important;
+        border-right-color: transparent !important;
+        margin-bottom: -5px !important;
+      }`;
+    } else if (position === 'top-right' || position === 'top-left') {
+      return baseStyle + `
+        top: 100% !important;
+        bottom: auto !important;
+        border-top-color: var(--color-border-hint) !important;
+        border-bottom-color: transparent !important;
+        border-left-color: transparent !important;
+        border-right-color: transparent !important;
+        margin-top: -5px !important;
+      }`;
+    }
+    return null;
+  },
+  
+  // Start the hide timer with appropriate delay
+  startHideTimer(tooltipState, event = null) {
+    const isWideRight = tooltipState.position === 'wide-right';
+    let delay = isWideRight ? TOOLTIP_CONFIG.delays.hideWideRight : TOOLTIP_CONFIG.delays.hide;
+    
+    // Check if mouse is moving toward tooltip (for non-wide-right)
+    if (event && !isWideRight) {
+      const rect = tooltipState.triggerElement.getBoundingClientRect();
+      if (this.isMouseMovingTowardTooltip(rect, event.clientX, event.clientY, tooltipState.position)) {
+        delay = TOOLTIP_CONFIG.delays.hideMovingToward;
+      }
+    }
+    
+    tooltipState.hideTimeout = setTimeout(() => {
+      this.hideTooltip(tooltipState);
+    }, delay);
+  },
+  
+  // Hide tooltip
+  hideTooltip(tooltipState) {
+    this.clearTimeout(tooltipState, 'showTimeout');
+    tooltipState.tooltipElement.classList.remove('tooltip-visible');
+    tooltipState.isVisible = false;
+    tooltipState.hideTimeout = null;
+  },
+  
+  // Close all tooltips immediately (for cleanup)
+  closeAllTooltips(exceptElement = null) {
+    this.activeTooltips.forEach((tooltipState, element) => {
+      if (element !== exceptElement && tooltipState.isVisible) {
+        this.clearTimeout(tooltipState, 'hideTimeout');
+        this.clearTimeout(tooltipState, 'showTimeout');
+        this.hideTooltip(tooltipState);
+      }
+    });
+  },
+  
+  // Close all tooltips with delay when showing a new one
+  closeAllTooltipsWithDelay(exceptElement = null) {
+    this.activeTooltips.forEach((tooltipState, element) => {
+      if (element !== exceptElement) {
+        this.clearTimeout(tooltipState, 'showTimeout');
+        
+        if (tooltipState.isVisible && !tooltipState.hideTimeout) {
+          tooltipState.hideTimeout = setTimeout(() => {
+            this.hideTooltip(tooltipState);
+          }, TOOLTIP_CONFIG.delays.show);
+        }
+      }
+    });
+  },
+  
+  // Check if mouse is moving toward tooltip area
+  isMouseMovingTowardTooltip(elementRect, mouseX, mouseY, position) {
+    if (position === 'wide-right' || position === 'mobile-bottom') return false;
+    
+    const margin = TOOLTIP_CONFIG.spacing.mouseTrackMargin;
+    
+    if (position === 'bottom-right' || position === 'bottom-left') {
+      return mouseY > elementRect.bottom && 
+             mouseX >= elementRect.left - margin && 
+             mouseX <= elementRect.right + margin;
+    } else if (position === 'top-right' || position === 'top-left') {
+      return mouseY < elementRect.top && 
+             mouseX >= elementRect.left - margin && 
+             mouseX <= elementRect.right + margin;
+    }
+    
+    return false;
+  },
+  
+  // Remove tooltip from element
+  removeTooltip(element) {
+    if (!element) return;
+    
+    const tooltipState = this.activeTooltips.get(element);
+    if (!tooltipState) return;
+    
+    // Clear all timeouts
+    this.clearTimeout(tooltipState, 'hideTimeout');
+    this.clearTimeout(tooltipState, 'showTimeout');
+    
+    // Remove tooltip element
+    if (tooltipState.tooltipElement?.parentNode) {
+      tooltipState.tooltipElement.parentNode.removeChild(tooltipState.tooltipElement);
+    }
+    
+    // Remove tooltip reference
+    if (element._bodyTooltip?.parentNode) {
+      element._bodyTooltip.parentNode.removeChild(element._bodyTooltip);
+      delete element._bodyTooltip;
+    }
+    
+    // Cleanup listeners
+    if (tooltipState.cleanupListeners) {
+      tooltipState.cleanupListeners();
+    }
+    
+    // Clean up tracking
+    this.activeTooltips.delete(element);
+    element.removeAttribute('data-tooltip');
+    element.removeAttribute('data-tooltip-position');
+    element.removeAttribute('data-tooltip-trigger');
+  },
+  
+  // Handle window resize to reposition tooltips
+  handleResize() {
+    this.activeTooltips.forEach((tooltipState, element) => {
+      const shouldBeWideRight = TooltipUtils.getOptimalPosition(element) === 'wide-right';
+      const isWideRight = tooltipState.position === 'wide-right';
+      
+      if (shouldBeWideRight !== isWideRight) {
+        const htmlContent = tooltipState.tooltipElement.innerHTML;
+        const options = tooltipState.options;
+        this.removeTooltip(element);
+        this.addTooltip(element, htmlContent, 'auto', options);
+      }
+    });
+  }
+};
+
+// Handle window resize events
+window.addEventListener('resize', () => {
+  TooltipManager.handleResize();
+});
+
+/* -----------------------------------------------------------------------------
+   Automatic footnote detection and tooltip creation
+   ----------------------------------------------------------------------------- */
+
+// Initialize footnote tooltips
+function initFootnoteTooltips() {
+  console.debug('Initializing footnote tooltips...');
+  
+  const footnoteRefs = document.querySelectorAll('.footnote-ref a[href^="#fn-"]');
+  let tooltipsAdded = 0;
+  
+  footnoteRefs.forEach(refLink => {
+    try {
+      const href = refLink.getAttribute('href');
+      if (!href || !href.startsWith('#fn-')) return;
+      
+      const footnoteId = href.substring(1);
+      const footnoteElement = document.getElementById(footnoteId);
+      if (!footnoteElement) {
+        console.debug(`Footnote element not found for ID: ${footnoteId}`);
+        return;
+      }
+      
+      // Prevent default action immediately for all footnote reference links
+      refLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        return false;
+      });
+      
+      // Also prevent default on touch events for mobile
+      refLink.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        return false;
+      });
+      
+      // Extract and validate content
+      const footnoteHtml = TooltipUtils.extractHtmlContent(footnoteElement);
+      const footnoteText = TooltipUtils.extractTextContent(footnoteElement);
+      
+      if (!footnoteText || footnoteText.length < TOOLTIP_CONFIG.content.minFootnoteLength) {
+        console.debug(`Footnote text too short or empty for ID: ${footnoteId}`);
+        return;
+      }
+      
+      // Truncate if needed
+      let displayContent = truncateFootnoteContent(footnoteHtml, footnoteText);
+      
+      // Add footnote navigation button
+      displayContent = TooltipUtils.addFootnoteNavigationButton(displayContent, footnoteId);
+      
+      // Add tooltip with footnote options
+      TooltipManager.addTooltip(refLink, displayContent, 'auto', {
+        isFootnote: true,
+        footnoteId: footnoteId
+      });
+      tooltipsAdded++;
+      
+      console.debug(`Added tooltip for footnote ${footnoteId}: "${footnoteText.substring(0, 50)}..."`);
+    } catch (error) {
+      console.error('Error processing footnote reference:', refLink, error);
+    }
+  });
+  
+  console.debug(`Footnote tooltips initialized: ${tooltipsAdded} tooltips added`);
+  return tooltipsAdded;
+}
+
+// Truncate footnote content if too long
+function truncateFootnoteContent(html, text) {
+  if (text.length <= TOOLTIP_CONFIG.content.maxFootnoteLength) {
+    return html;
+  }
+  
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = html;
+  const textContent = tempDiv.textContent || tempDiv.innerText || '';
+  
+  if (textContent.length > TOOLTIP_CONFIG.content.maxFootnoteLength) {
+    tempDiv.textContent = textContent.substring(0, TOOLTIP_CONFIG.content.maxFootnoteLength) + '...';
+  }
+  
+  return tempDiv.innerHTML;
+}
+
+/* -----------------------------------------------------------------------------
+   Automatic internal link detection and tooltip creation
+   ----------------------------------------------------------------------------- */
+
+// Initialize internal link tooltips
+function initInternalLinkTooltips() {
+  console.debug('Initializing internal link tooltips...');
+  
+  // Find all internal links (href starting with #, but not footnotes)
+  // Note: :not() cannot contain complex selectors like descendant selectors
+  const allInternalLinks = document.querySelectorAll('a[href^="#"]:not(.footnote)');
+  const internalLinks = Array.from(allInternalLinks).filter(link => {
+    // Skip if it's inside a footnote-ref
+    if (link.closest('.footnote-ref')) return false;
+    
+    const href = link.getAttribute('href');
+    // Skip empty or footnote links
+    return href && href !== '#' && !href.startsWith('#fn-');
+  });
+  
+  let tooltipsAdded = 0;
+  
+  internalLinks.forEach(link => {
+    try {
+      const href = link.getAttribute('href');
+      if (!href || href === '#' || href.startsWith('#fn-')) return; // Skip empty or footnote links
+      
+      const targetId = href.substring(1);
+      const targetElement = document.getElementById(targetId);
+      if (!targetElement) {
+        console.debug(`Target element not found for ID: ${targetId}`);
+        return;
+      }
+      
+      // Extract meaningful content based on element type
+      let tooltipContent = '';
+      let tooltipText = '';
+      
+      // Check if it's a heading
+      if (targetElement.matches('h1, h2, h3, h4, h5, h6')) {
+        const headingLevel = targetElement.tagName.substring(1);
+        const headingText = TooltipUtils.extractTextContent(targetElement);
+        tooltipText = headingText;
+        
+        // Format based on heading level
+        if (headingLevel === '1' || headingLevel === '2') {
+          tooltipContent = `<strong>Section:</strong> ${TooltipUtils.sanitizeText(headingText)}`;
+        } else {
+          tooltipContent = `<strong>Subsection:</strong> ${TooltipUtils.sanitizeText(headingText)}`;
+        }
+        
+        // Try to get first paragraph after heading for context
+        let nextElement = targetElement.nextElementSibling;
+        while (nextElement && !nextElement.matches('p') && !nextElement.matches('h1, h2, h3, h4, h5, h6')) {
+          nextElement = nextElement.nextElementSibling;
+        }
+        
+        if (nextElement && nextElement.matches('p')) {
+          const paragraphText = TooltipUtils.extractTextContent(nextElement);
+          if (paragraphText && paragraphText.length > 0) {
+            const truncatedPara = truncateInternalLinkContent(paragraphText, 150);
+            tooltipContent += `<br><br>${TooltipUtils.sanitizeText(truncatedPara)}`;
+          }
+        }
+      }
+      // Check if it's a figure, table, or other special content
+      else if (targetElement.matches('figure, .figure')) {
+        const caption = targetElement.querySelector('figcaption, .caption');
+        if (caption) {
+          tooltipText = TooltipUtils.extractTextContent(caption);
+          tooltipContent = `<strong>Figure:</strong> ${TooltipUtils.sanitizeText(tooltipText)}`;
+        } else {
+          tooltipText = 'Figure';
+          tooltipContent = '<strong>Figure</strong>';
+        }
+      }
+      else if (targetElement.matches('table, .table-container')) {
+        const caption = targetElement.querySelector('caption');
+        const firstHeader = targetElement.querySelector('th');
+        if (caption) {
+          tooltipText = TooltipUtils.extractTextContent(caption);
+          tooltipContent = `<strong>Table:</strong> ${TooltipUtils.sanitizeText(tooltipText)}`;
+        } else if (firstHeader) {
+          tooltipText = TooltipUtils.extractTextContent(firstHeader);
+          tooltipContent = `<strong>Table:</strong> ${TooltipUtils.sanitizeText(tooltipText)}...`;
+        } else {
+          tooltipText = 'Table';
+          tooltipContent = '<strong>Table</strong>';
+        }
+      }
+      // Check if it's a code block
+      else if (targetElement.matches('pre, .code-block-wrapper')) {
+        const codeElement = targetElement.querySelector('code') || targetElement;
+        const codeText = TooltipUtils.extractTextContent(codeElement);
+        const firstLine = codeText.split('\n')[0];
+        tooltipText = firstLine;
+        tooltipContent = `<strong>Code:</strong> <code>${TooltipUtils.sanitizeText(truncateInternalLinkContent(firstLine, 100))}</code>`;
+      }
+      // Check if it's a details/summary element
+      else if (targetElement.matches('details')) {
+        const summary = targetElement.querySelector('summary');
+        if (summary) {
+          tooltipText = TooltipUtils.extractTextContent(summary);
+          tooltipContent = `<strong>Details:</strong> ${TooltipUtils.sanitizeText(tooltipText)}`;
+        } else {
+          return; // Skip if no summary
+        }
+      }
+      // Default: extract text content from the element
+      else {
+        tooltipText = TooltipUtils.extractTextContent(targetElement);
+        
+        // Check if the element has a meaningful tag name for context
+        const tagName = targetElement.tagName.toLowerCase();
+        if (tagName === 'section' || tagName === 'article') {
+          // Try to find a heading within it
+          const heading = targetElement.querySelector('h1, h2, h3, h4, h5, h6');
+          if (heading) {
+            const headingText = TooltipUtils.extractTextContent(heading);
+            tooltipContent = `<strong>Section:</strong> ${TooltipUtils.sanitizeText(headingText)}`;
+            // Get first paragraph if available
+            const firstPara = targetElement.querySelector('p');
+            if (firstPara) {
+              const paraText = TooltipUtils.extractTextContent(firstPara);
+              const truncatedPara = truncateInternalLinkContent(paraText, 150);
+              tooltipContent += `<br><br>${TooltipUtils.sanitizeText(truncatedPara)}`;
+            }
+          } else {
+            tooltipContent = TooltipUtils.sanitizeText(truncateInternalLinkContent(tooltipText, TOOLTIP_CONFIG.content.maxInternalLinkLength));
+          }
+        } else {
+          // Just show the content
+          tooltipContent = TooltipUtils.sanitizeText(truncateInternalLinkContent(tooltipText, TOOLTIP_CONFIG.content.maxInternalLinkLength));
+        }
+      }
+      
+      // Skip if content is too short or empty
+      if (!tooltipText || tooltipText.length < TOOLTIP_CONFIG.content.minInternalLinkLength) {
+        console.debug(`Content too short or empty for internal link to: ${targetId}`);
+        return;
+      }
+      
+      // Add the tooltip
+      TooltipManager.addTooltip(link, tooltipContent, 'auto', {
+        isInternalLink: true,
+        targetId: targetId
+      });
+      tooltipsAdded++;
+      
+      console.debug(`Added tooltip for internal link to ${targetId}: "${tooltipText.substring(0, 50)}..."`);
+    } catch (error) {
+      console.error('Error processing internal link:', link, error);
+    }
+  });
+  
+  console.debug(`Internal link tooltips initialized: ${tooltipsAdded} tooltips added`);
+  return tooltipsAdded;
+}
+
+// Truncate internal link content if too long
+function truncateInternalLinkContent(text, maxLength = TOOLTIP_CONFIG.content.maxInternalLinkLength) {
+  if (!text) return '';
+  
+  const trimmedText = text.trim();
+  if (trimmedText.length <= maxLength) {
+    return trimmedText;
+  }
+  
+  // Try to truncate at a word boundary
+  const truncated = trimmedText.substring(0, maxLength);
+  const lastSpace = truncated.lastIndexOf(' ');
+  
+  if (lastSpace > maxLength * 0.8) {
+    // If we have a reasonable word boundary, use it
+    return truncated.substring(0, lastSpace) + '…';
+  } else {
+    // Otherwise just truncate at the max length
+    return truncated + '…';
+  }
+}
+
+// Initialize all tooltips
+function initTooltips() {
+  console.debug('Starting tooltip initialization...');
+  
+  try {
+    // Initialize mobile interaction manager
+    MobileInteractionManager.init();
+    
+    const footnoteCount = initFootnoteTooltips();
+    const internalLinkCount = initInternalLinkTooltips();
+    
+    console.debug(`Tooltip initialization complete. Footnote tooltips: ${footnoteCount}, Internal link tooltips: ${internalLinkCount}`);
+  } catch (error) {
+    console.error('Error during tooltip initialization:', error);
+  }
+}
+
+// Initialize when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTooltips);
+} else {
+  initTooltips();
+} 
+</script>
+<!-- simple_webpage end scripts_extra block -->
+
+<script>
+(function () {
+  function isYouTubeLink(href) {
+    return /(^https?:\/\/)?(www\.)?(youtube\.com\/watch|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)/.test(href);
+  }
+
+  function parseTimeToSeconds(text) {
+    if (!text) return 0;
+    // Support common formats like "170.56s" or "170.56" (seconds, possibly decimal)
+    const trimmed = String(text).trim();
+    const cleaned = trimmed.endsWith('s') ? trimmed.slice(0, -1) : trimmed;
+    const seconds = parseFloat(cleaned);
+    if (!isFinite(seconds) || seconds < 0) return 0;
+    // YouTube embed "start" expects integer seconds
+    return Math.floor(seconds);
+  }
+
+  function parseStartSeconds(url) {
+    try {
+      const u = new URL(url, window.location.origin);
+      if (u.searchParams.has("t")) {
+        return parseTimeToSeconds(u.searchParams.get("t") || "0");
+      }
+      if (u.searchParams.has("start")) {
+        return parseTimeToSeconds(u.searchParams.get("start") || "0");
+      }
+      // #t=...
+      if (u.hash && u.hash.startsWith("#t=")) {
+        return parseTimeToSeconds(u.hash.slice(3));
+      }
+      return 0;
+    } catch {
+      // Fallback rough parse
+      const m = url.match(/[?#&](?:start|t)=([^&#]+)/);
+      return m ? parseTimeToSeconds(decodeURIComponent(m[1])) : 0;
+    }
+  }
+
+  function extractVideoId(url) {
+    try {
+      const u = new URL(url, window.location.origin);
+      const host = u.hostname.replace(/^www\./, "");
+      if (host === "youtu.be") {
+        return u.pathname.split("/").filter(Boolean)[0] || null;
+      }
+      if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+        if (u.pathname.startsWith("/watch")) {
+          return u.searchParams.get("v");
+        }
+        if (u.pathname.startsWith("/embed/") || u.pathname.startsWith("/shorts/")) {
+          return u.pathname.split("/")[2] || null;
+        }
+      }
+      return null;
+    } catch {
+      // Fallback regexes
+      const rx1 = /youtu\.be\/([^?&#\/]+)/;
+      const rx2 = /v=([^?&#\/]+)/;
+      const rx3 = /\/embed\/([^?&#\/]+)/;
+      const rx4 = /youtube\.com\/shorts\/([^?&#\/]+)/;
+      return (url.match(rx1)?.[1]) || (url.match(rx2)?.[1]) || (url.match(rx3)?.[1]) || (url.match(rx4)?.[1]) || null;
+    }
+  }
+
+  function buildEmbedUrl(videoId, startSeconds) {
+    const params = new URLSearchParams({
+      autoplay: "1",
+      start: String(startSeconds || 0),
+      rel: "0",
+      modestbranding: "1",
+      enablejsapi: "1"
+    });
+    return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+  }
+
+  function openPopover({ href, title }) {
+    const pop = document.getElementById("yt-popover");
+    if (!pop) return;
+
+    const id = extractVideoId(href);
+    if (!id) return;
+
+    const start = parseStartSeconds(href);
+    const iframe = pop.querySelector("#yt-iframe");
+    const titleEl = pop.querySelector("#yt-title");
+    const backdrop = document.getElementById("yt-backdrop");
+
+    // Set title and src
+    titleEl.textContent = title || "YouTube";
+    iframe.src = buildEmbedUrl(id, start);
+
+    pop.classList.add("open");
+    pop.setAttribute("aria-hidden", "false");
+
+    // Show mobile backdrop and lock body like TOC does
+    backdrop?.classList.add("visible");
+    document.body.classList.add("yt-open");
+
+    // Gracefully hide TOC if present, and remember to restore it later
+    tryHideTOC();
+  }
+
+  function closePopover() {
+    const pop = document.getElementById("yt-popover");
+    if (!pop) return;
+    const iframe = pop.querySelector("#yt-iframe");
+    const backdrop = document.getElementById("yt-backdrop");
+    // Stop playback by clearing src
+    iframe.src = "";
+    pop.classList.remove("open", "maximized");
+    pop.setAttribute("aria-hidden", "true");
+    backdrop?.classList.remove("visible");
+    document.body.classList.remove("yt-open");
+
+    // Restore TOC state if we hid it
+    tryRestoreTOC();
+  }
+
+  function toggleMaximize() {
+    const pop = document.getElementById("yt-popover");
+    if (!pop) return;
+    const btn = pop.querySelector(".yt-maximize");
+    const isMax = pop.classList.toggle("maximized");
+    // Swap icon
+    if (typeof feather !== "undefined" && btn) {
+      btn.innerHTML = isMax ? feather.icons.minimize.toSvg() : feather.icons.maximize.toSvg();
+    }
+  }
+
+  function attachHandlers() {
+    // Wire up static controls
+    const pop = document.getElementById("yt-popover");
+    if (!pop) return;
+
+    const closeBtn = pop.querySelector(".yt-close");
+    const maxBtn = pop.querySelector(".yt-maximize");
+    const backdrop = document.getElementById("yt-backdrop");
+
+    closeBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closePopover();
+    });
+    maxBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      toggleMaximize();
+    });
+
+    // ESC closes
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closePopover();
+      }
+    });
+
+    // Click on backdrop closes (mobile)
+    backdrop?.addEventListener("click", () => closePopover());
+
+    // Intercept YouTube links inside main content
+    const scope = document.querySelector(".long-text") || document;
+    scope.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute("href") || "";
+      if (!isYouTubeLink(href)) return;
+
+      a.addEventListener("click", (ev) => {
+        // Respect new-tab or modifier-click intentions
+        if (ev.defaultPrevented) return;
+        if (ev.button !== 0) return; // only left click
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+
+        ev.preventDefault();
+        ev.stopPropagation();
+
+        openPopover({ href, title: a.textContent?.trim() || "YouTube" });
+
+        // Update icons if necessary
+        if (typeof feather !== "undefined") {
+          feather.replace();
+        }
+      }, { capture: true });
+    });
+  }
+
+  // ---- TOC coexistence helpers ----
+  function tryHideTOC() {
+    const tocContainer = document.getElementById('toc-container');
+    const tocBackdrop = document.getElementById('toc-backdrop');
+    if (!tocContainer) return;
+
+    // Desktop layout is auto-hidden via CSS when body has .yt-open
+    // For mobile layout, if TOC is currently open, close it and remember to restore
+    const wasOpenMobile = tocContainer.classList.contains('mobile-visible');
+    const bodyHadTocOpen = document.body.classList.contains('toc-open');
+
+    if (wasOpenMobile) {
+      document.body.dataset.tocWasOpen = '1';
+      tocContainer.classList.remove('mobile-visible');
+      tocBackdrop?.classList.remove('visible');
+    }
+    if (bodyHadTocOpen) {
+      document.body.dataset.tocHadBodyOpen = '1';
+      document.body.classList.remove('toc-open');
+    }
+  }
+
+  function tryRestoreTOC() {
+    const tocContainer = document.getElementById('toc-container');
+    const tocBackdrop = document.getElementById('toc-backdrop');
+    if (!tocContainer) return;
+
+    if (document.body.dataset.tocWasOpen === '1') {
+      tocContainer.classList.add('mobile-visible');
+      tocBackdrop?.classList.add('visible');
+      delete document.body.dataset.tocWasOpen;
+    }
+    if (document.body.dataset.tocHadBodyOpen === '1') {
+      document.body.classList.add('toc-open');
+      delete document.body.dataset.tocHadBodyOpen;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", attachHandlers);
+})();
+
+
+</script>
+
+  
+  
+  
+</body>
+
+</html>
